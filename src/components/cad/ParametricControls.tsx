@@ -11,6 +11,7 @@ import { emptyWorksheets, loadWorksheets, saveWorksheets, type WorksheetDrafts }
 import { conflictInputs, type Conflict, type Fix } from './conflicts';
 import { checkValues, fixText, listOf, readableCheck } from './conflictText';
 import { featureScriptDownload, isFeatureScript } from './featurescript';
+import PrintProjectLinks from './PrintProjectLinks';
 
 type Entry = CadEntry & { href: string; source: string };
 // A visitor's own SCAD or FeatureScript file in the model viewer: its text, the parameters
@@ -641,6 +642,7 @@ export default function ParametricControls({ entry, local, available, onCompiled
         <a href={modelUrl} download={stlName}>Default STL ↓</a>}
       <a href={sourceUrl} download={local ? local.name : true}>Original source ↓</a>
       {entry.sourceUrl && <a href={entry.sourceUrl}>CAD source ↗</a>}
+      <PrintProjectLinks entry={entry} />
     </div>
   </aside>;
 }
