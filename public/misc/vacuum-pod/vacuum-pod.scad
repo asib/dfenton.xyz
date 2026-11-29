@@ -67,7 +67,8 @@
 // seal pulls against, so print it solid, with a concentric top surface,
 // whose rings run along the seal rather than under it, and coat it like the
 // pod. vacuum-pod-platform.3mf beside this file is a Bambu Studio project of
-// the default platform set up that way.
+// the default platform set up that way, and vacuum-pod-and-platform.3mf has
+// the default pod and platform on one plate, with the same settings.
 
 /* [View] */
 // Assembly shows the pod on a patch of table with work on top, before the vacuum pulls them down onto the cords; Assembly on the MFT platform stands it on its platform, held to the table by two tightening dogs. Pod and MFT platform are the parts to print.
