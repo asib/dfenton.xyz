@@ -172,7 +172,9 @@ Knob_clearance = 2; // [0:0.5:10]
 
 /* [Hidden] */
 
-$fn = 48;
+// A drawing shows every facet's edge, so the drawing pass uses fewer facets.
+drawing_pass = !is_undef($misc_drawing) && $misc_drawing;
+$fn = drawing_pass ? 24 : 48;
 eps = 0.01;
 
 // 1/4" NPT male thread on the reference fitting, and a stub of its tube.
@@ -546,7 +548,8 @@ module zone_links(i, j, pointed) {
 // meet the corners.
 module section(r, c, pointed) {
     top = point_depth(r, c);
-    n = ceil((90 - roof_angle) / 7.5);
+    step_angle = drawing_pass ? 15 : 7.5;
+    n = ceil((90 - roof_angle) / step_angle);
     step = (90 - roof_angle) / n;
     polygon(pointed
         ? concat(
@@ -557,7 +560,7 @@ module section(r, c, pointed) {
             [[r, -0.05]])
         : concat(
             [[-r, -0.05]],
-            [for (a = [180:-7.5:0]) [r * cos(a), c + r * sin(a)]],
+            [for (a = [180:-step_angle:0]) [r * cos(a), c + r * sin(a)]],
             [[r, -0.05]]));
 }
 
@@ -884,7 +887,116 @@ echo("PIECES_V1", [
     ]
 ]);
 
-if (assembly) assembly();
+// --- Drawings ---
+
+// Dimensioned drawings for the site's private $misc_drawing pass: the pod
+// pulled down onto its MFT platform, its bottom face on the bed, with a sheet
+// for each. Witnesses are in millimetres, in that pass's coordinates. The
+// pass draws curves with 24 facets rather than 48, and the grooves' and
+// channels' round sides in 15-degree steps rather than 7.5, since a drawing
+// shows every facet's edge.
+FRONT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // Looking at the front face.
+TOP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];     // Looking down; the back is at the top.
+RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // From +X; the front is at the left.
+BELOW = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]; // Looking up at the bottom face; the front is at the top.
+function dim(label, a, b, direction, side, tier = 1) = [label, a, b, direction, side, tier];
+dz = Platform_thickness;
+tz = dz + Pod_thickness;
+hl = Pod_length / 2;
+hw = Pod_width / 2;
+// The section plane sits a hair off the port's centre line, so that it
+// doesn't run through the round holes' vertices.
+section_x = 0.05;
+
+drawing_views = [
+    ["front", "Front", FRONT, [
+        dim("Pod length", [-hl, -hw, tz], [hl, -hw, tz], "horizontal", 1),
+        dim("Platform length", [plat_min[0], 0, 0], [plat_max[0], 0, 0], "horizontal", -1),
+        dim("Pod thickness", [hl, -hw, dz], [hl, -hw, tz], "vertical", 1),
+        dim("Overall height", [hl, -hw, 0], [hl, -hw, tz], "vertical", 1, 2),
+        dim("Bed", [-hl, -hw, 0], [-hl, -hw, dz], "vertical", -1)]],
+    ["top", "Top / the fitting is at the top", TOP, concat([
+        dim("Pod width", [hl, -hw, tz], [hl, hw, tz], "vertical", 1),
+        dim("Platform width", [0, plat_min[1], 0], [0, plat_max[1], 0], "vertical", -1)],
+        dog_dx > 0 ? [dim("Dog spacing", [dogs[0][0], dogs[0][1], dz], [dogs[1][0], dogs[1][1], dz], "horizontal", -1)] : [],
+        dog_dy > 0 ? [dim("Dog spacing", [dogs[0][0], dogs[0][1], dz], [dogs[1][0], dogs[1][1], dz], "vertical", 1, 2)] : [])],
+    ["right", "Right end", RIGHT, [
+        dim("Pod width", [hl, -hw, tz], [hl, hw, tz], "horizontal", 1),
+        dim("Port centre", [hl, hw, dz], [hl, hw, dz + port_z], "vertical", 1)]]
+];
+
+// The top face's grid lines, the grooves' centre lines between zones.
+grid_guides = concat(
+    [for (i = [1:1:Zones_x - 1]) [[grid_x(i), -seal_w / 2, tz], [grid_x(i), seal_w / 2, tz]]],
+    [for (j = [1:1:Zones_y - 1]) [[-seal_l / 2, grid_y(j), tz], [seal_l / 2, grid_y(j), tz]]]);
+// Across the bottom face from its left edge: rim, groove, land and channel.
+function across(n) = -hl + [0, Rim_width, Rim_width + Groove_width, Rim_width + Groove_width + Channel_land,
+    Rim_width + Groove_width + Channel_land + Channel_width][n];
+
+pod_sheet = ["pod", "Pod", 1, [
+    "Print it bottom face down, with no supports, in PETG, ASA or ABS, to be airtight; then coat every surface with polycrylic.",
+    str("Grooves ", Groove_width, " wide, their centre lines bending at R", Seal_bend_radius, ": flat-bottomed and ", Groove_depth,
+        " deep in the top face; in the bottom face, a half-round seat with a point taking them to ", r2(bottom_groove_depth), "."),
+    str("Channels ", Channel_width, " wide, ", Channel_land, " inside the grooves: round-bottomed and ", r1(top_channel_depth),
+        " deep in the top face; pointed and ", r1(bottom_channel_depth), " deep in the bottom face."),
+    zones > 1 ? str("Top face: ", Zones_x, " x ", Zones_y, " zones, each with its own channel, linked to the grooves between them. Dashed lines are those grooves' centre lines.")
+        : "Top face: one channel round the whole face.",
+    str("Hole ", Hole_diameter, " on the front of ", zones > 1 ? str("zone ", hole_i + 1, ", ", hole_j + 1, "'s") : "the", " channel",
+        through ? ", through the pod" : ", down to the duct; a second drops from the duct to the back of the bottom face's channel",
+        sink_depth > 0 ? str(", countersunk ", r1(sink_d), " x ", 2 * sink_angle, " degrees") : "", "."),
+    str("Port ", Port_hole, " tapering to ", r2(Port_hole - Port_depth * npt_taper), ", ", Port_depth,
+        " deep, for a 1/4\" NPT fitting; a teardrop duct ", Duct_diameter, " across runs from it to the hole.")],
+    pod_rgb / 255, [
+    ["top", "Top face / the fitting is at the top", TOP, concat([
+        dim("Length", [-hl, hw, tz], [hl, hw, tz], "horizontal", 1, 2),
+        dim("Width", [hl, -hw, tz], [hl, hw, tz], "vertical", 1, 2),
+        dim("Groove centres", [-seal_l / 2, hw, tz], [seal_l / 2, hw, tz], "horizontal", 1),
+        dim("Groove centres", [hl, -seal_w / 2, tz], [hl, seal_w / 2, tz], "vertical", 1)],
+        Zones_x > 1 ? [dim("Zone pitch", [grid_x(0), -hw, tz], [grid_x(1), -hw, tz], "horizontal", -1)] : [],
+        Zones_y > 1 ? [dim("Zone pitch", [-hl, grid_y(0), tz], [-hl, grid_y(1), tz], "vertical", -1)] : [],
+        abs(hole_x) > 0.01 ? [dim("Hole", [0, -hw, tz], [hole_x, -hw, tz], "horizontal", -1, 2)] : [],
+        [dim("Hole from front", [-hl, -hw, tz], [-hl, hole_y, tz], "vertical", -1, 2)]),
+        [], grid_guides],
+    ["section", "A-A / On the port's centre line, from the right", RIGHT, [
+        dim("Thickness", [section_x, hw, dz], [section_x, hw, tz], "vertical", 1, 2),
+        dim("Port centre", [section_x, hw, dz], [section_x, hw, dz + port_z], "vertical", 1),
+        dim("Port depth", [section_x, port_end_y, tz], [section_x, hw, tz], "horizontal", 1),
+        dim("Top groove", [section_x, -hw, tz - Groove_depth], [section_x, -hw, tz], "vertical", -1),
+        dim("Bottom groove", [section_x, -hw, dz], [section_x, -hw, dz + bottom_groove_depth], "vertical", -1, 2)],
+        [section_x, [-hw - 2, dz - 2, hw + 2, tz + 2], [],
+            [abs(hole_x) < 0.01 ? "The section runs along the duct to the hole." : "The section runs along the duct to where it turns toward the hole."], []]],
+    ["bottom", "Bottom face, from below / the fitting is at the bottom", BELOW, concat(
+        [for (n = [0:3]) dim(["Rim", "Groove", "Land", "Channel"][n], [across(n), -hw, dz], [across(n + 1), -hw, dz], "horizontal", 1, n + 1)],
+        through ? [] : [dim("Drop from back", [hl, drop[1], dz], [hl, hw, dz], "vertical", 1)])]
+]];
+
+platform_sheet = ["platform", "MFT platform", 1, [
+    "Print it underside down, with no supports, solid, with a concentric top surface; coat the bed's top face like the pod.",
+    str("Corner stops ", Stop_wall, " thick and ", Stop_height, " tall, ", Stop_clearance, " clear of the pod and concentric with its corners, with a ",
+        stop_lead_in, " lead-in chamfer round their tops."),
+    str("Dog holes ", Rod_hole, " for M6 rods", Slot_length > 0 ? str(", dog 2's slotted ", Slot_length, " along the line between the dogs") : "",
+        ", in pads ", 2 * pad_r, " across.")],
+    platform_rgb / 255, [
+    ["top", "Top / the pod's fitting is at the top", TOP, concat([
+        dim("Length", [plat_min[0], plat_max[1], dz], [plat_max[0], plat_max[1], dz], "horizontal", 1, 2),
+        dim("Width", [plat_max[0], plat_min[1], dz], [plat_max[0], plat_max[1], dz], "vertical", 1, 2),
+        dim("Pocket", [-pocket_l / 2, plat_max[1], dz], [pocket_l / 2, plat_max[1], dz], "horizontal", 1),
+        dim("Pocket", [plat_max[0], -pocket_w / 2, dz], [plat_max[0], pocket_w / 2, dz], "vertical", 1),
+        dim("Stop wall", [-pocket_l / 2 - Stop_wall, plat_min[1], dz], [-pocket_l / 2, plat_min[1], dz], "horizontal", -1)],
+        dog_dx > 0 ? [dim("Dog spacing", [dogs[0][0], plat_min[1], 0], [dogs[1][0], plat_min[1], 0], "horizontal", -1, 2)] : [],
+        dog_dy > 0 ? [dim("Dog spacing", [plat_min[0], dogs[0][1], 0], [plat_min[0], dogs[1][1], 0], "vertical", -1)] : [],
+        [dim("Rod hole", [dogs[0][0] - Rod_hole / 2, plat_min[1], 0], [dogs[0][0] + Rod_hole / 2, plat_min[1], 0], "horizontal", -1, 3)])],
+    ["front", "Front", FRONT, [
+        dim("Bed", [plat_max[0], 0, 0], [plat_max[0], 0, dz], "vertical", 1),
+        dim("Stops", [plat_max[0], 0, dz], [plat_max[0], 0, dz + Stop_height], "vertical", 1, 2)]]
+]];
+
+if (drawing_pass) {
+    echo("DRAWING_V1", ["mm", drawing_views]);
+    echo("PART_DRAWINGS_V1", [pod_sheet, platform_sheet]);
+    paint(platform_rgb) platform();
+    translate([0, 0, dz]) paint(pod_rgb) pod();
+} else if (assembly) assembly();
 else if (on_platform) platform_assembly();
 else if (View == "platform") paint(platform_rgb) platform();
 else paint(pod_rgb) pod();

@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parameters, render } from 'openrscad-engine/node';
 import { analyzeConflicts, conflictInputs } from '../src/components/cad/conflicts';
+import { compileDrawings } from '../src/components/cad/drawingCompiler';
+import { dimensionValue } from '../src/components/cad/drawings';
 import { parseDisplayMesh } from '../src/components/cad/displayMesh';
 import { configuredSource, defaults, parseParameters } from '../src/components/cad/parameters';
 import { binaryStl } from '../src/components/cad/stl';
@@ -207,3 +209,36 @@ test('a pod too narrow for a channel round each zone names a wider pod, narrower
   expect(conflict.fixes).toContainEqual({ input: 'Pod_width', value: 74, change: 'raise' });
   expect(conflict.fixes.map(fix => fix.input)).toEqual(expect.arrayContaining(['Channel_width', 'Channel_land', 'Rim_width', 'Groove_width']));
 });
+
+// Each sheet's dimensions, as 'label: value' in millimetres, rounded to 0.001.
+const dimensions = (sheet, views) => views.flatMap(view => view.dimensions.map(d => `${d.label}: ${+dimensionValue(d, view, sheet.units).toFixed(3)}`));
+
+test('the drawings show the pod on its platform, with a sheet for each and a section on the port', () => {
+  const sheet = compileDrawings(source, render);
+  expect(sheet.units).toBe('mm');
+  expect(sheet.views.map(view => view.id)).toEqual(['front', 'top', 'right']);
+  expect(dimensions(sheet, sheet.views)).toEqual(expect.arrayContaining([
+    'Pod length: 60', 'Platform length: 132', 'Pod thickness: 28', 'Overall height: 34', 'Bed: 6',
+    'Pod width: 75', 'Platform width: 86', 'Dog spacing: 96', 'Port centre: 14.714']));
+  expect(sheet.parts.map(part => [part.id, part.quantity])).toEqual([['pod', 1], ['platform', 1]]);
+  const [pod, platform] = sheet.parts;
+  expect(pod.views.map(view => view.id)).toEqual(['part-pod-top', 'part-pod-section', 'part-pod-bottom']);
+  expect(dimensions(sheet, pod.views)).toEqual(expect.arrayContaining([
+    'Length: 60', 'Width: 75', 'Groove centres: 46', 'Groove centres: 61', 'Zone pitch: 30.5', 'Hole from front: 16',
+    'Thickness: 28', 'Port centre: 14.714', 'Port depth: 14', 'Top groove: 3.5', 'Bottom groove: 4.929',
+    'Rim: 4', 'Groove: 6', 'Land: 3', 'Channel: 6']));
+  // The section on the port splits the pod where the port, duct and hole run.
+  expect(pod.views[1].profiles[0].length).toBe(3);
+  expect(pod.notes.join(' ')).toContain('Hole 6 on the front of zone 1, 1\'s channel, through the pod');
+  expect(dimensions(sheet, platform.views)).toEqual(expect.arrayContaining([
+    'Length: 132', 'Width: 86', 'Pocket: 61', 'Pocket: 76', 'Stop wall: 3', 'Dog spacing: 96', 'Rod hole: 7', 'Bed: 6', 'Stops: 6']));
+}, 30000);
+
+test('a 3 x 3 grid draws its zone pitch, the hole in the middle zone and the drop', () => {
+  const sheet = compileDrawings(configured(grid3), render);
+  const pod = sheet.parts[0];
+  expect(dimensions(sheet, pod.views)).toEqual(expect.arrayContaining([
+    'Zone pitch: 35.333', 'Hole from front: 51.333', 'Drop from back: 16']));
+  expect(pod.views[0].guides).toHaveLength(4);
+  expect(pod.notes.join(' ')).toContain("Hole 6 on the front of zone 2, 2's channel, down to the duct; a second drops from the duct to the back of the bottom face's channel");
+}, 30000);

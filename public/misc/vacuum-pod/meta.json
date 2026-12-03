@@ -21,6 +21,7 @@
   },
   "customizer": {
     "outputLabel": "Build notes",
+    "drawings": true,
     "conditions": {
       "Explode": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
       "Cord_zones_x": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
