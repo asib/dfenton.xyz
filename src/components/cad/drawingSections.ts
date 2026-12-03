@@ -54,7 +54,9 @@ function joinSegments(segments: [Point2, Point2][], tolerance = 0.0001, gapToler
     if (nearest !== undefined) { edges.add(nearest); neighbors.get(nearest)?.add(id); }
   }
   if ([...neighbors.values()].some(edges => edges.size !== 2)) throw new Error('A drawing section did not form closed contours.');
-  const remaining = new Set(vertices.keys()), loops: Point2[][] = [];
+  // Walk only the points on some segment: a segment shorter than the weld
+  // leaves its first point with no neighbors, and nothing to draw.
+  const remaining = new Set(neighbors.keys()), loops: Point2[][] = [];
   while (remaining.size) {
     const start = remaining.values().next().value;
     if (start === undefined) break;
