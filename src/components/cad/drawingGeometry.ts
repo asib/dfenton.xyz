@@ -9,7 +9,13 @@ const key = (p: Point) => p.map(n => n.toFixed(4)).join(',');
 const cross2 = (a: Point, b: Point, c: Point) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 const at = (values: Float32Array, offset: number): Point => [values[offset], values[offset + 1], values[offset + 2]];
 
+// A mesh's edges don't depend on the view, and a sheet draws each mesh from
+// several, so they're kept for each mesh object while it lasts.
+const edgeCache = new WeakMap<DrawingMesh, { edges: Edge[]; triangles: Triangle[] }>();
+
 function meshEdges(mesh: DrawingMesh): { edges: Edge[]; triangles: Triangle[] } {
+  const cached = edgeCache.get(mesh);
+  if (cached) return cached;
   const edges: Edge[] = [], triangles: Triangle[] = [];
   // Extract per physical part, retaining real assembly seams. A unioned STL
   // would erase touching part boundaries; triangle diagonals are not edges.
@@ -31,6 +37,7 @@ function meshEdges(mesh: DrawingMesh): { edges: Edge[]; triangles: Triangle[] } 
       if (edge.normals.length === 1 || edge.normals.some(normal => dot(normal, edge.normals[0]) < 0.99985)) edges.push(edge);
     }
   }
+  edgeCache.set(mesh, { edges, triangles });
   return { edges, triangles };
 }
 
@@ -60,6 +67,16 @@ function hiddenInterval(a: Point, b: Point, triangle: Triangle): [number, number
   return range;
 }
 
+// Whether hidden intervals leave no gap of an edge that it would draw.
+function hiddenWhole(intervals: [number, number][]) {
+  let cursor = 0;
+  for (const [start, end] of [...intervals].sort((x, y) => x[0] - y[0])) {
+    if (start - cursor >= 1e-7) return false;
+    cursor = Math.max(cursor, end);
+  }
+  return 1 - cursor < 1e-7;
+}
+
 export function projectDrawing(mesh: DrawingMesh, view: DrawingView): ProjectedView {
   const { edges, triangles } = meshEdges(mesh);
   const projected = triangles.map(triangle => triangle.map(p => project(p, view.axes)) as Triangle);
@@ -69,11 +86,56 @@ export function projectDrawing(mesh: DrawingMesh, view: DrawingView): ProjectedV
     bounds[2] = Math.max(bounds[2], p[0]); bounds[3] = Math.max(bounds[3], p[1]);
   }
   if (!bounds.every(Number.isFinite)) throw new Error('Drawing geometry is empty.');
+  // Bin the projected triangles by their bounding boxes in a grid over the
+  // view, so each edge tests only the triangles whose boxes can reach its own:
+  // the same triangles hiddenInterval's box test would keep, without visiting
+  // every triangle for every edge. A box touching a cell's boundary is in both
+  // cells, so boxes that touch still meet in one. Triangles seen edge on, such
+  // as every horizontal face in a side view, hide nothing (hiddenInterval
+  // skips them too), so they stay out of the grid.
+  const cells = Math.max(1, Math.min(256, Math.ceil(Math.sqrt(projected.length) / 2)));
+  const sizeX = (bounds[2] - bounds[0]) / cells || 1, sizeY = (bounds[3] - bounds[1]) / cells || 1;
+  const cellX = (x: number) => Math.min(cells - 1, Math.max(0, Math.floor((x - bounds[0]) / sizeX)));
+  const cellY = (y: number) => Math.min(cells - 1, Math.max(0, Math.floor((y - bounds[1]) / sizeY)));
+  // The largest triangles also go in a grid of their own. An edge behind a
+  // big face, such as a part's far side seen end on, is usually hidden whole
+  // by a few of them, and then it draws nothing, so it needn't meet the rest.
+  const area = projected.map(([p, q, r]) => Math.abs(cross2(p, q, r)));
+  const largest = Math.max(0, ...area);
+  const grid: number[][] = Array.from({ length: cells * cells }, () => []);
+  const large: number[][] = Array.from({ length: cells * cells }, () => []);
+  projected.forEach(([p, q, r], index) => {
+    if (area[index] < 1e-9) return;
+    for (let i = cellX(Math.min(p[0], q[0], r[0])); i <= cellX(Math.max(p[0], q[0], r[0])); i++) {
+      for (let j = cellY(Math.min(p[1], q[1], r[1])); j <= cellY(Math.max(p[1], q[1], r[1])); j++) {
+        grid[i * cells + j].push(index);
+        if (area[index] >= largest / 50) large[i * cells + j].push(index);
+      }
+    }
+  });
+  const seen = new Int32Array(projected.length).fill(-1);
   const unique = new Map<string, Segment>();
-  for (const edge of edges) {
+  let pass = 0;
+  edges.forEach(edge => {
     const a = project(edge.a, view.axes), b = project(edge.b, view.axes);
-    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.0001) continue;
-    const hidden = projected.map(triangle => hiddenInterval(a, b, triangle))
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.0001) return;
+    const near = (bins: number[][]) => {
+      const found: number[] = [];
+      pass++;
+      for (let i = cellX(Math.min(a[0], b[0])); i <= cellX(Math.max(a[0], b[0])); i++) {
+        for (let j = cellY(Math.min(a[1], b[1])); j <= cellY(Math.max(a[1], b[1])); j++) {
+          for (const index of bins[i * cells + j]) if (seen[index] !== pass) { seen[index] = pass; found.push(index); }
+        }
+      }
+      return found;
+    };
+    const occluded = near(large).map(index => hiddenInterval(a, b, projected[index]))
+      .filter((range): range is [number, number] => range !== null);
+    if (occluded.length && hiddenWhole(occluded)) return;
+    const candidates = near(grid);
+    // In mesh order, as before, so that equal starts sort the same way.
+    candidates.sort((x, y) => x - y);
+    const hidden = candidates.map(index => hiddenInterval(a, b, projected[index]))
       .filter((range): range is [number, number] => range !== null).sort((x, y) => x[0] - y[0]);
     const add = (start: number, end: number) => {
       if (end - start < 1e-7) return;
@@ -85,6 +147,6 @@ export function projectDrawing(mesh: DrawingMesh, view: DrawingView): ProjectedV
     let cursor = 0;
     for (const [start, end] of hidden) { add(cursor, start); cursor = Math.max(cursor, end); }
     add(cursor, 1);
-  }
+  });
   return { ...view, bounds, lines: [...unique.values()] };
 }

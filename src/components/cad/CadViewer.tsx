@@ -5,6 +5,7 @@ import type { CadEntry, PartColor } from '../../misc';
 import { createScene, maxSections, type HandleDrag, type PartAppearances, type PickedFace, type RenderMode } from './scene';
 import { axisName, defaultPlanes, depthRange, facePlane, planeAxes, planeNames, sectionDepth, sectionFrame, sectionPlane, startSection, withDepth, type DefaultPlane, type SectionState, type Vec3 } from './section';
 import ParametricControls, { type LocalModel } from './ParametricControls';
+import PrintProjectLinks from './PrintProjectLinks';
 import { coloredGeometry, geometryPieces, parseDisplayMesh, parsePieceLabels, visiblePartColors, type DisplayMesh } from './displayMesh';
 import type { CompiledModel } from './compiler.worker';
 import CutListTable from './CutListTable';
@@ -710,6 +711,7 @@ export default function CadViewer({ entry, local, step, fileUnits, genericParts 
             <a href={modelUrl} download>Download STL ↓</a>
             {entry.source && <a href={`${entry.href}${entry.source}`} download>OpenSCAD source ↓</a>}
             {entry.sourceUrl && <a href={entry.sourceUrl}>CAD source ↗</a>}
+            <PrintProjectLinks entry={entry} />
           </div>}
         </div>
         <div className="cad-sidebar" hidden={!hasPanels}>
@@ -780,7 +782,7 @@ export default function CadViewer({ entry, local, step, fileUnits, genericParts 
         </div>
         </div>
       </div>
-      {entry.customizer?.drawings && <DrawingSheets output={drawings} title={entry.title} />}
+      {entry.customizer?.drawings && <DrawingSheets output={drawings} title={entry.title} cutList={!!entry.customizer.cutList} />}
       {entry.customizer?.sheetLayout && <SheetLayoutTable output={cutList} title={entry.title} filename={entry.model.replace(/\.stl$/, '-sheet-layout.csv')} palette={entry.customizer.parts}
         draft={worksheets.sheetLayout} onDraft={onSheetLayout} />}
       {entry.customizer?.cutList && <CutListTable output={cutList} title={entry.title} filename={entry.model.replace(/\.stl$/, '-cut-list.csv')} palette={entry.customizer.parts}

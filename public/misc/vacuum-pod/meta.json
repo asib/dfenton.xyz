@@ -1,0 +1,56 @@
+{
+  "type": "cad",
+  "title": "Double-sided vacuum pod",
+  "description": "A 3D-printed vacuum pod with a foam-cord seal in each face, so one vacuum line holds the pod to the bench and the work to the pod at once. Size it for your work, choose a whole or half top seal, and print it, with an MFT platform if your top leaks.",
+  "date": "2026-11-29",
+  "preview": "preview.webp",
+  "previewDark": "preview-dark.webp",
+  "model": "vacuum-pod.stl",
+  "displayModel": "vacuum-pod-display.json",
+  "source": "vacuum-pod.scad",
+  "camera": [1.35, 1.8, 0.45],
+  "printProjects": [
+    { "file": "vacuum-pod.3mf", "label": "Pod print project" },
+    { "file": "vacuum-pod-platform.3mf", "label": "Platform print project" },
+    { "file": "vacuum-pod-and-platform.3mf", "label": "Both on one plate" }
+  ],
+  "notes": "The pod holds itself down as well as the work, so it needs no dogs or clamps: set it on a smooth, airtight surface, lay the work on it and switch the vacuum on. Each face has a groove round its edge for a loop of 1/4 inch (6.35 mm) round foam cord, and a channel just inside it, so air leaves from all round the seal. The top face is also split into zones by grooves between them, two by default, front and back, or as many as Zones X by Zones Y, so its cord can go round the whole face or, for smaller work, round any block of whole zones that takes in the zone with the hole; each zone has its own channel, linked to the grooves round it. The build notes give the cord lengths and the smallest work each seal holds. A hole in the hole's zone joins its channel to a duct from a 1/4 inch NPT fitting in the back face, which cuts its own thread, and to the bottom face's channel. Choose Pod before downloading an STL to print: it prints as shown, bottom face down, with no supports. Print it to be airtight, then coat every surface with polycrylic, as the build notes describe. On a top the bottom seal leaks through, such as bare MDF, or to stop the pod sliding, stand it on its MFT platform: low stops at its corners box the pod in, and two tightening dogs hold it to an MFT-style table. The print projects are Bambu Studio projects of the default pod and platform, set up for an airtight print in PETG on a Bambu Lab A1; they don't follow the parameters. The table, work, cords, fitting and dogs are reference geometry.",
+  "attribution": {
+    "text": "The tightening dogs' knobs follow the shared Onshape tightening-dog document.",
+    "url": "https://cad.onshape.com/documents/e98aca560585c6c2aecfad66/w/663a361251d2ed28f8948995/e/89734733be4fd7256d7fefaf"
+  },
+  "customizer": {
+    "outputLabel": "Build notes",
+    "drawings": true,
+    "conditions": {
+      "Explode": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
+      "Cord_zones_x": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
+      "Cord_zones_y": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
+      "Work_length": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
+      "Work_width": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
+      "Work_thickness": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
+      "Platform_thickness": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Stop_height": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Stop_wall": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Stop_clearance": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Pitches_x": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Pitches_y": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Rod_hole": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Slot_length": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Knob_diameter": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Knob_height": { "parameter": "View", "values": ["platform_assembly", "platform"] },
+      "Knob_clearance": { "parameter": "View", "values": ["platform_assembly", "platform"] }
+    },
+    "parts": [
+      { "id": "pod", "label": "Pod (printed)", "color": "#d06a1f", "darkColor": "#f59a52" },
+      { "id": "platform", "label": "MFT platform (printed)", "color": "#3f8f3f", "darkColor": "#86d186" },
+      { "id": "cords", "label": "Foam cords", "color": "#474c55", "darkColor": "#8c94a1" },
+      { "id": "fitting", "label": "1/4\" NPT fitting", "color": "#a8862c", "darkColor": "#e2bf5d" },
+      { "id": "work", "label": "Work", "color": "#b58854", "darkColor": "#dcae78" },
+      { "id": "top-knobs", "label": "Dog top knobs", "color": "#2f6db3", "darkColor": "#78aef0" },
+      { "id": "bottom-knobs", "label": "Dog bottom knobs", "color": "#7b52ab", "darkColor": "#b894e6" },
+      { "id": "rods", "label": "M6 rods", "color": "#b2443a", "darkColor": "#f08a7e" },
+      { "id": "table", "label": "Table top", "color": "#c9c3b6", "darkColor": "#77726a" }
+    ]
+  }
+}

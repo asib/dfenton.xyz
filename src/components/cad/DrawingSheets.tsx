@@ -4,7 +4,7 @@ import { AssemblySheet, JointSheet, PartSheet } from './DrawingSheetPages';
 import DrawingPdfDownload from './DrawingPdfDownload';
 import DrawingViewport from './DrawingViewport';
 
-export default function DrawingSheets({ output, title }: { output: DrawingOutput; title: string }) {
+export default function DrawingSheets({ output, title, cutList = false }: { output: DrawingOutput; title: string; cutList?: boolean }) {
   const { sheet } = output;
   const [zoom, setZoom] = useState(1);
   const [partId, setPartId] = useState('');
@@ -44,7 +44,9 @@ export default function DrawingSheets({ output, title }: { output: DrawingOutput
             {parts.map(p => <option key={p.id} value={p.id}>{p.title} · Qty {p.quantity}</option>)}
           </select></label>
         </div>
-        <p className="cad-drawing-help">Choose a part to see its finished dimensions and joinery. Pieces with matching dimensions and machining share a sheet. Rough stock and machining allowances are in the cut list.</p>
+        <p className="cad-drawing-help">{cutList
+          ? 'Choose a part to see its finished dimensions and joinery. Pieces with matching dimensions and machining share a sheet. Rough stock and machining allowances are in the cut list.'
+          : 'Choose a part to see its finished dimensions. Pieces with matching dimensions share a sheet.'}</p>
         <DrawingViewport zoom={zoom} label="Dimensioned part drawing sheet, scroll to pan">
           {id => <PartSheet id={id} part={part} units={sheet.units} number={partIndex + (hasJoint ? 3 : 2)} title={title} />}
         </DrawingViewport>
