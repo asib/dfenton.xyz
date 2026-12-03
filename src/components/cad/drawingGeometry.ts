@@ -69,11 +69,35 @@ export function projectDrawing(mesh: DrawingMesh, view: DrawingView): ProjectedV
     bounds[2] = Math.max(bounds[2], p[0]); bounds[3] = Math.max(bounds[3], p[1]);
   }
   if (!bounds.every(Number.isFinite)) throw new Error('Drawing geometry is empty.');
+  // Bin the projected triangles by their bounding boxes in a grid over the
+  // view, so each edge tests only the triangles whose boxes can reach its own:
+  // the same triangles hiddenInterval's box test would keep, without visiting
+  // every triangle for every edge. A box touching a cell's boundary is in both
+  // cells, so boxes that touch still meet in one.
+  const cells = Math.max(1, Math.min(256, Math.ceil(Math.sqrt(projected.length) / 2)));
+  const sizeX = (bounds[2] - bounds[0]) / cells || 1, sizeY = (bounds[3] - bounds[1]) / cells || 1;
+  const cellX = (x: number) => Math.min(cells - 1, Math.max(0, Math.floor((x - bounds[0]) / sizeX)));
+  const cellY = (y: number) => Math.min(cells - 1, Math.max(0, Math.floor((y - bounds[1]) / sizeY)));
+  const grid: number[][] = Array.from({ length: cells * cells }, () => []);
+  projected.forEach(([p, q, r], index) => {
+    for (let i = cellX(Math.min(p[0], q[0], r[0])); i <= cellX(Math.max(p[0], q[0], r[0])); i++) {
+      for (let j = cellY(Math.min(p[1], q[1], r[1])); j <= cellY(Math.max(p[1], q[1], r[1])); j++) grid[i * cells + j].push(index);
+    }
+  });
+  const seen = new Int32Array(projected.length).fill(-1);
   const unique = new Map<string, Segment>();
-  for (const edge of edges) {
+  edges.forEach((edge, edgeIndex) => {
     const a = project(edge.a, view.axes), b = project(edge.b, view.axes);
-    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.0001) continue;
-    const hidden = projected.map(triangle => hiddenInterval(a, b, triangle))
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.0001) return;
+    const candidates: number[] = [];
+    for (let i = cellX(Math.min(a[0], b[0])); i <= cellX(Math.max(a[0], b[0])); i++) {
+      for (let j = cellY(Math.min(a[1], b[1])); j <= cellY(Math.max(a[1], b[1])); j++) {
+        for (const index of grid[i * cells + j]) if (seen[index] !== edgeIndex) { seen[index] = edgeIndex; candidates.push(index); }
+      }
+    }
+    // In mesh order, as before, so that equal starts sort the same way.
+    candidates.sort((x, y) => x - y);
+    const hidden = candidates.map(index => hiddenInterval(a, b, projected[index]))
       .filter((range): range is [number, number] => range !== null).sort((x, y) => x[0] - y[0]);
     const add = (start: number, end: number) => {
       if (end - start < 1e-7) return;
@@ -85,6 +109,6 @@ export function projectDrawing(mesh: DrawingMesh, view: DrawingView): ProjectedV
     let cursor = 0;
     for (const [start, end] of hidden) { add(cursor, start); cursor = Math.max(cursor, end); }
     add(cursor, 1);
-  }
+  });
   return { ...view, bounds, lines: [...unique.values()] };
 }
