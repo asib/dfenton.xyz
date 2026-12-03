@@ -782,7 +782,7 @@ export default function CadViewer({ entry, local, step, fileUnits, genericParts 
         </div>
         </div>
       </div>
-      {entry.customizer?.drawings && <DrawingSheets output={drawings} title={entry.title} />}
+      {entry.customizer?.drawings && <DrawingSheets output={drawings} title={entry.title} cutList={!!entry.customizer.cutList} />}
       {entry.customizer?.sheetLayout && <SheetLayoutTable output={cutList} title={entry.title} filename={entry.model.replace(/\.stl$/, '-sheet-layout.csv')} palette={entry.customizer.parts}
         draft={worksheets.sheetLayout} onDraft={onSheetLayout} />}
       {entry.customizer?.cutList && <CutListTable output={cutList} title={entry.title} filename={entry.model.replace(/\.stl$/, '-cut-list.csv')} palette={entry.customizer.parts}
