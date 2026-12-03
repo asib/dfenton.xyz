@@ -3,14 +3,25 @@ import { dot, project, type Point, type DrawingView, type ProjectedView, type Se
 export interface DrawingMesh {
   positions: Float32Array; normals: Float32Array; groups: { start: number; count: number }[];
 }
-interface Edge { a: Point; b: Point; normals: Point[] }
+// A smooth edge lies between two facets of one curved surface. It is drawn
+// only in views where it outlines that surface.
+interface Edge { a: Point; b: Point; normals: Point[]; smooth?: boolean }
 type Triangle = [Point, Point, Point];
 const key = (p: Point) => p.map(n => n.toFixed(4)).join(',');
 const cross2 = (a: Point, b: Point, c: Point) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 const at = (values: Float32Array, offset: number): Point => [values[offset], values[offset + 1], values[offset + 2]];
 
+// Facets that meet at 25° or more, as at the 3D viewer's edges, meet at a
+// crease, which every view draws. Facets closer than that are taken as parts
+// of one curved surface, such as a cylinder's sides. Coplanar facets, such as
+// the two triangles of a rectangle, meet at no edge at all.
+const creaseDot = Math.cos(25 * Math.PI / 180);
+const coplanarDot = 1 - 1e-7;
+
 // A mesh's edges don't depend on the view, and a sheet draws each mesh from
-// several, so they're kept for each mesh object while it lasts.
+// several, so they're kept for each mesh object while it lasts. Whether a
+// smooth edge outlines its surface does depend on the view, so that's left
+// to projectDrawing.
 const edgeCache = new WeakMap<DrawingMesh, { edges: Edge[]; triangles: Triangle[] }>();
 
 function meshEdges(mesh: DrawingMesh): { edges: Edge[]; triangles: Triangle[] } {
@@ -33,12 +44,28 @@ function meshEdges(mesh: DrawingMesh): { edges: Edge[]; triangles: Triangle[] } 
         else map.set(edgeKey, { a, b, normals: [normal] });
       }
     }
+    // An edge of only one facet, such as a seam where the part's color
+    // changes, is always drawn.
     for (const edge of map.values()) {
-      if (edge.normals.length === 1 || edge.normals.some(normal => dot(normal, edge.normals[0]) < 0.99985)) edges.push(edge);
+      const [first, ...others] = edge.normals;
+      if (!others.length || others.some(normal => dot(normal, first) < creaseDot)) edges.push(edge);
+      else if (others.some(normal => dot(normal, first) < coplanarDot)) edges.push({ ...edge, smooth: true });
     }
   }
   edgeCache.set(mesh, { edges, triangles });
   return { edges, triangles };
+}
+
+// A curved surface's outline in a view runs along the smooth edges where it
+// turns away from the viewer: one facet faces the camera and the other
+// doesn't. A facet seen edge on faces neither way, and counts as turned away.
+function outlines(edge: Edge, toward: Point) {
+  let facing = false, away = false;
+  for (const normal of edge.normals) {
+    if (dot(normal, toward) > 1e-6) facing = true;
+    else away = true;
+  }
+  return facing && away;
 }
 
 // Clip an edge's t interval to a linear inequality f(t) >= limit.
@@ -117,6 +144,7 @@ export function projectDrawing(mesh: DrawingMesh, view: DrawingView): ProjectedV
   const unique = new Map<string, Segment>();
   let pass = 0;
   edges.forEach(edge => {
+    if (edge.smooth && !outlines(edge, view.axes[2])) return;
     const a = project(edge.a, view.axes), b = project(edge.b, view.axes);
     if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.0001) return;
     const near = (bins: number[][]) => {
