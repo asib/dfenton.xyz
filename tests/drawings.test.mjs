@@ -11,14 +11,14 @@ const source = readFileSync(new URL('../public/misc/tool-tote/tool-tote.scad', i
 const schema = parseParameters(parameters(source));
 const initial = defaults(schema);
 const front = { id: 'front', title: 'Front', axes: [[1,0,0], [0,0,1], [0,-1,0]], dimensions: [] };
-function projection(text) {
+function projection(text, view = front) {
   const result = render(text);
   try {
     expect(result.ok).toBe(true);
     const mesh = displayMesh(result.preview_positions, result.preview_normals, result.groups) ?? {
       positions: result.positions, normals: result.normals, groups: [{start:0, count:result.positions.length/3}],
     };
-    return projectDrawing(mesh, front);
+    return projectDrawing(mesh, view);
   } finally { result.free(); }
 }
 function covers(lines, x, y) {
@@ -60,6 +60,16 @@ describe('orthographic visible edges', () => {
     const sphere = projection('sphere(r=10,$fn=48);');
     expect(sphere.lines.length).toBeGreaterThan(0);
     expect(sphere.lines.every(([a,b,c,d]) => Math.hypot(a,b) > 9.5 && Math.hypot(c,d) > 9.5)).toBe(true);
+  });
+  test('ignores steps too small to draw, such as overlapping solids leave', () => {
+    // From the right, a box with its lower half 0.01 mm proud shows no step
+    // halfway up; at 0.1 mm the step is drawn.
+    const right = { id: 'right', title: 'Right', axes: [[0,1,0], [0,0,1], [1,0,0]], dimensions: [] };
+    const step = proud => projection(`cube([10,10,10]); cube([10+${proud},10,5]);`, right);
+    const small = step(0.01);
+    expect(covers(small.lines,5,5)).toBe(false);
+    for (const [y,z] of [[0,2.5],[0,7.5],[10,2.5],[10,7.5],[5,0],[5,10]]) expect(covers(small.lines,y,z)).toBe(true);
+    expect(covers(step(0.1).lines,5,5)).toBe(true);
   });
   test('draws the creases of coarse polygons as edges', () => {
     // A hexagonal prism's sides meet at 60 degrees, so each corner on the
