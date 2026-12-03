@@ -80,40 +80,98 @@ test('the printable pod is 60 x 75 x 28 mm, bottom face on the bed', () => {
   });
 });
 
-test('the hole through the pod is in the front half, opposite the port in the back face', () => {
+// Whether a point is inside the solid: a ray from it, skewed off the axes so
+// that it misses edges, crosses the surface an odd number of times.
+const solidAt = (result, point) => {
+  const p = result.positions;
+  const dir = [1, 0.0123, 0.0071];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  let hits = 0;
+  for (let i = 0; i < p.length; i += 9) {
+    const a = [p[i], p[i + 1], p[i + 2]];
+    const e1 = sub([p[i + 3], p[i + 4], p[i + 5]], a), e2 = sub([p[i + 6], p[i + 7], p[i + 8]], a);
+    const h = cross(dir, e2), det = dot(e1, h);
+    if (Math.abs(det) < 1e-12) continue;
+    const s = sub(point, a), u = dot(s, h) / det;
+    if (u < 0 || u > 1) continue;
+    const q = cross(s, e1), v = dot(dir, q) / det;
+    if (v < 0 || u + v > 1) continue;
+    if (dot(e2, q) / det > 0) hits++;
+  }
+  return hits % 2 === 1;
+};
+// Whether there's a hole at (x, y) below the duct, 7 mm up, and above it, 22
+// mm up, short of the top face's channels.
+const holeAt = (result, x, y) => [!solidAt(result, [x, y, 7]), !solidAt(result, [x, y, 22])];
+// A 120 mm pod split 3 by 3, its zones 35.3 mm apart, with the hole in the middle one.
+const grid3 = { Pod_length: 120, Pod_width: 120, Zones_x: 3, Zones_y: 3, Hole_zone_y: 0 };
+
+test('at the defaults the hole runs through the pod on the front of the front zone, opposite the port', () => {
   compile({ View: 'pod' }, result => {
     // A 6 mm hole on the front of a 43 mm channel ring, so 21.5 mm in front
-    // of the middle, running from face to face: its wall below and above the
-    // duct, which runs across the pod 14.7 mm up.
-    const wall = y => vertices(result.positions).filter(([x, py, z]) =>
-      Math.abs(Math.hypot(x, py - y) - 3) < 0.05 && ((z > 6 && z < 10) || (z > 19 && z < 23)));
-    expect(wall(-21.5).length).toBeGreaterThan(0);
-    expect(wall(21.5).length).toBe(0);
+    // of the middle, from face to face, with nothing dropping at the back.
+    expect(holeAt(result, 0, -21.5)).toEqual([true, true]);
+    expect(holeAt(result, 0, 21.5)).toEqual([false, false]);
   });
 });
 
-test('the top cord goes round the whole face, or round the front half', () => {
+test('a hole in a middle zone runs down to the duct, and a second drops from the duct to the back of the bottom channel', () => {
+  compile({ ...grid3, View: 'pod' }, result => {
+    expect(result.ok && !result.warnings && !result.geom_errors).toBe(true);
+    // The middle zone's 17.3 mm channel ring puts the hole 8.7 mm in front of
+    // the middle; the bottom channel's 88 mm ring puts the drop 44 mm behind it.
+    expect(holeAt(result, 0, -26 / 3)).toEqual([false, true]);
+    expect(holeAt(result, 0, 44)).toEqual([true, false]);
+    // The duct joins them, 14.7 mm up, under the middle zone.
+    expect(solidAt(result, [0, 20, 14.7])).toBe(false);
+    expect(solidAt(result, [0, 0, 7])).toBe(true);
+  });
+});
+
+test('the top cord goes round the whole face, the front zone or a block of zones round the hole', () => {
   const topCord = '#474c55';
+  const span = (result, axis) => extent(pieceVertices(result, topCord), axis).map(v => +v.toFixed(1));
   compile({}, result => {
-    expect(extent(pieceVertices(result, topCord), 1).map(y => +y.toFixed(1))).toEqual([-33.7, 33.7]);
+    expect(span(result, 1)).toEqual([-33.7, 33.7]);
   });
-  compile({ Top_cord: 'half' }, result => {
+  compile({ Cord_zones_y: 1 }, result => {
     expect(result.ok).toBe(true);
-    expect(extent(pieceVertices(result, topCord), 1).map(y => +y.toFixed(1))).toEqual([-33.7, 3.2]);
+    expect(span(result, 1)).toEqual([-33.7, 3.2]);
+  });
+  // Two zones each way, from the middle zone toward the back right, as the
+  // block can't centre on it.
+  compile({ ...grid3, Cord_zones_x: 2, Cord_zones_y: 2 }, result => {
+    expect(result.ok).toBe(true);
+    expect(span(result, 0)).toEqual([-20.8, 56.2]);
+    expect(span(result, 1)).toEqual([-20.8, 56.2]);
   });
 });
 
-test('the build notes give both cord lengths and what each seal holds', () => {
+test('the build notes give the zones, the cord lengths and what each seal holds', () => {
   compile({}, result => {
     expect(result.echo).toContain('Seals: cut two 197 mm lengths of 6.35 mm foam cord, one for each face');
-    expect(result.echo).toContain('To seal round just the front half of the top face, across its middle, cut a 136 mm length instead.');
+    expect(result.echo).toContain("Zones: 1 x 2 on the top face, each 46 x 30.5 mm between the grooves' centre lines.");
+    expect(result.echo).toContain('takes in zone 1, 1 (along X from the left, along Y from the front), which has the hole. A block of a zones along X and b along Y takes a cord 2 x (46a + 30.5b) - 17.2 mm long.');
     expect(result.echo).toContain('each face pulls on 27.2 cm2 inside its seal, 27 N for every 0.1 bar of vacuum. The work must cover the top seal, at least 52.4 x 67.4 mm');
-    expect(result.echo).toContain('the work must cover at least 52.4 x 36.9 mm, from 3.2 mm behind the middle to 33.7 mm in front of it.');
+    expect(result.echo).toContain("Round the hole's zone alone, the top face pulls on 13.2 cm2, 13 N for every 0.1 bar, with a 136 mm cord, and the work must cover at least 52.4 x 36.9 mm: along X from 26.2 mm left of the middle to 26.2 mm right of the middle, and along Y from 33.7 mm in front of the middle to 3.2 mm behind the middle.");
+    expect(result.echo).toContain('A 6 mm hole through the pod, on the front of the hole\'s zone\'s channel, joins the two faces\' channels and the duct');
+  });
+  compile({ ...grid3, Cord_zones_x: 2, Cord_zones_y: 2 }, result => {
+    expect(result.echo).toContain('Zones: 3 x 3 on the top face, each 35.3 x 35.3 mm');
+    expect(result.echo).toContain('takes in zone 2, 2 (along X from the left, along Y from the front)');
+    expect(result.echo).toContain('Round the 2 x 2 zones the assemblies show, it pulls on 49.1 cm2, 49 N for every 0.1 bar, with a 265 mm cord, and the work must cover at least 77 x 77 mm');
+    expect(result.echo).toContain('A 6 mm hole runs from the front of the hole\'s zone\'s channel down to the duct, and another from the duct down to the back of the bottom face\'s channel');
+  });
+  compile({ Zones_y: 1 }, result => {
+    expect(result.echo).not.toContain('Zones:');
+    expect(result.echo).not.toContain("Round the hole's zone alone");
   });
 });
 
-test('without the cross groove the pod still compiles, and a narrower pod fits', () => {
-  compile({ Cross_groove: false, Pod_width: 50 }, result => {
+test('a single zone suits a pod too narrow for two', () => {
+  compile({ Zones_y: 1, Pod_width: 50 }, result => {
     expect(result.ok && !result.warnings && !result.geom_errors).toBe(true);
   });
 });
@@ -122,8 +180,13 @@ test.each([
   [{ Groove_width: 7 }, "The grooves must be no wider than the cord, or the cord won't grip them."],
   [{ Groove_depth: 3 }, "The grooves must be at least half the cord's diameter deep to hold it."],
   [{ Groove_depth: 6 }, 'The cord must stand at least 0.5 mm proud of each face to seal.'],
-  [{ Pod_width: 50 }, "There's no room for the cross groove to bend into the side grooves."],
-  [{ Pod_width: 70 }, "There's no room for the top face's channels inside the grooves round each half."],
+  [{ Pod_width: 50 }, 'The zones are too narrow along Y for the grooves between them to bend into each zone.'],
+  [{ Zones_x: 3 }, 'The zones are too narrow along X for the grooves between them to bend into each zone.'],
+  [{ Pod_width: 70 }, "There's no room for a channel inside the grooves round each zone."],
+  [{ Pod_length: 120, Zones_x: 2, Hole_zone_x: 3 }, "The hole's zone must be one of the zones along X."],
+  [{ Hole_zone_y: 3 }, "The hole's zone must be one of the zones along Y."],
+  [{ Cord_zones_x: 2 }, "The top cord can't go round more zones along X than there are."],
+  [{ Cord_zones_y: 3 }, "The top cord can't go round more zones along Y than there are."],
   [{ Pod_thickness: 20 }, 'The pod is too thin for the port to run in between its two faces'],
   [{ Hole_diameter: 15 }, 'The hole must stay 1 mm clear of the grooves.'],
   [{ View: 'platform', Stop_height: 3 }, 'The stops must stand at least 1 mm taller than the bottom cord stands proud'],
@@ -135,12 +198,12 @@ test.each([
   });
 });
 
-test('a pod too narrow for a channel round each half names a wider pod, narrower channels and no cross groove as fixes', async () => {
+test('a pod too narrow for a channel round each zone names a wider pod, narrower channels and fewer zones as fixes', async () => {
   const values = { ...defaults(schema), Pod_width: 70 };
   const [conflict, ...rest] = await analyzeConflicts(configured({ Pod_width: 70 }), conflictInputs(schema, values), render, { precision: 0.1 });
   expect(rest).toEqual([]);
-  expect(conflict.message).toContain("There's no room for the top face's channels inside the grooves round each half.");
-  expect(conflict.fixes).toContainEqual({ input: 'Cross_groove', value: false, change: 'set' });
+  expect(conflict.message).toContain("There's no room for a channel inside the grooves round each zone.");
+  expect(conflict.fixes).toContainEqual({ input: 'Zones_y', value: 1, change: 'lower' });
   expect(conflict.fixes).toContainEqual({ input: 'Pod_width', value: 74, change: 'raise' });
   expect(conflict.fixes.map(fix => fix.input)).toEqual(expect.arrayContaining(['Channel_width', 'Channel_land', 'Rim_width', 'Groove_width']));
 });
