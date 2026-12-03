@@ -9,7 +9,13 @@ const key = (p: Point) => p.map(n => n.toFixed(4)).join(',');
 const cross2 = (a: Point, b: Point, c: Point) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 const at = (values: Float32Array, offset: number): Point => [values[offset], values[offset + 1], values[offset + 2]];
 
+// A mesh's edges don't depend on the view, and a sheet draws each mesh from
+// several, so they're kept for each mesh object while it lasts.
+const edgeCache = new WeakMap<DrawingMesh, { edges: Edge[]; triangles: Triangle[] }>();
+
 function meshEdges(mesh: DrawingMesh): { edges: Edge[]; triangles: Triangle[] } {
+  const cached = edgeCache.get(mesh);
+  if (cached) return cached;
   const edges: Edge[] = [], triangles: Triangle[] = [];
   // Extract per physical part, retaining real assembly seams. A unioned STL
   // would erase touching part boundaries; triangle diagonals are not edges.
@@ -31,6 +37,7 @@ function meshEdges(mesh: DrawingMesh): { edges: Edge[]; triangles: Triangle[] } 
       if (edge.normals.length === 1 || edge.normals.some(normal => dot(normal, edge.normals[0]) < 0.99985)) edges.push(edge);
     }
   }
+  edgeCache.set(mesh, { edges, triangles });
   return { edges, triangles };
 }
 
