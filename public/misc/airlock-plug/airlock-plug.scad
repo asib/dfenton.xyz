@@ -177,8 +177,10 @@ RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // from +X
 // about 1% of the outline's segment there; the site drops a cut segment
 // whose ends round to the same 0.0001 mm and welds ends 0.0001 mm apart,
 // so one between those sizes would leave the contour open. At 0.05 mm, and
-// with no outline segment shorter than 0.02 mm, every cut segment is long
-// enough to keep.
+// with no thread outline segment shorter than 0.02 mm (thread_outline drops
+// closer points), every cut segment is long enough to keep. The port and
+// bore outlines have no short segments, only a zero-length one where the
+// bores are equal, which the section skips.
 CUT = 0.05;
 MIN_STEP = 0.02;
 
