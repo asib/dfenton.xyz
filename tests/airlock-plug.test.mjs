@@ -203,6 +203,12 @@ test('the drawings have the assembly views and a part sheet of three sections th
   expectDimensions(sheet.views, { Overall: [38 + 4 * PITCH], 'Flange top': [38], Flange: [46.5],
     'Thread crests': [2 * (crest - 0.75)], 'Thread bore': [32], 'Thread roots': [2 * (root - 0.75)] });
   expect(sheet.views[2].guides).toHaveLength(2);
+  // The flange top is one flat ring, so no line crosses it: the slices inside stay hidden.
+  const flangeRing = sheet.views[1].lines.filter(([x1, y1, x2, y2]) => {
+    const r1 = Math.hypot(x1, y1), r2 = Math.hypot(x2, y2);
+    return Math.min(r1, r2) > crest - 0.75 - 0.001 && Math.abs(r1 - r2) > 0.001;
+  });
+  expect(flangeRing).toEqual([]);
   expect(sheet.parts.map(p => [p.id, p.title, p.quantity])).toEqual([['plug', 'AirLock plug', 1]]);
   const [plug] = sheet.parts;
   expect(plug.views.map(v => [v.title, Boolean(v.section)])).toEqual([['A-A / Section through the axis', true],

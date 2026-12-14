@@ -163,8 +163,8 @@ echo(str("Overall length ", mm(top), " mm"));
 // outside views. Inside it, two thin slices at 0 and 180 degrees carry the
 // thread's true profile at those angles, half a pitch apart as on the part;
 // the part sheet's sections cut only those slices. The slices' outline is
-// moved 0.01 mm into the material so the outside body hides them in the
-// outside views.
+// moved 0.01 mm into the material, off the tip, the flange top and the top,
+// so the outside body hides them in the outside views.
 FACETS = 24;  // round the outside body; the slices share its vertices
 INSET = 0.01;
 OUTSIDE = [0.125, 0.5, 0.375];
@@ -210,8 +210,10 @@ module wedge() {
     translate([0, 0, -1]) linear_extrude(top + 2) polygon([[0, 0], 100 * [cos(a), -sin(a)], 100 * [cos(a), sin(a)]]);
 }
 
-// An outline moved `dr` outward and off the tip and top faces.
-function inset(outline, dr) = [for (p = outline) [p[0] + dr, min(max(p[1], INSET), top - INSET)]];
+// An outline moved `dr` outward, and down off the flange top and the top or
+// up off the tip.
+function inset(outline, dr) = [for (p = outline)
+    [p[0] + dr, p[1] == Flange_top ? Flange_top - INSET : min(max(p[1], INSET), top - INSET)]];
 
 module drawing_bodies() {
     color(OUTSIDE) rotate_extrude($fn = FACETS) polygon(concat(port_outline(),
