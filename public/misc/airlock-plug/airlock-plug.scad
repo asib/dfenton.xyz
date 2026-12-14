@@ -269,7 +269,7 @@ if (!is_undef($misc_drawing) && $misc_drawing) {
             dim("39° flank", [thread_r(flank_start), 0, detail_base + Pitch + flank_start],
                 [thread_r(flank_end), 0, detail_base + Pitch + flank_end], "vertical", 1, 1),
             dim("Depth", [root_r, 0, detail_crest + Pitch / 2], [crest_r, 0, detail_crest], "horizontal", 1, 1)
-        ], section([thread_bore_r - 1, detail_base - 0.5, crest_r + 1, detail_crest + Pitch + 0.5], ["top", "bottom"])]
+        ], section([thread_bore_r - 1, detail_crest - 1, crest_r + 1, detail_crest + Pitch + 0.5], ["top", "bottom"])]
     ]]]);
     echo("DRAWING_V1", ["mm", [
         ["front", "Front", FRONT, [

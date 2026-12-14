@@ -249,6 +249,10 @@ test.each([[2], [8]])('with %p turns the enlarged pitch stays clear of the lead-
   const pitch = detail.dimensions.find(d => d.label === 'Pitch');
   expect(pitch.a[2]).toBeGreaterThan(38);
   expect(pitch.b[2]).toBeLessThanOrEqual(top - leadIn);
+  // The crop holds the pitch and stays above the flange, which its right edge would cut.
+  expect(detail.bounds[1]).toBeGreaterThan(38);
+  expect(detail.bounds[1]).toBeLessThan(pitch.a[2]);
+  expect(detail.bounds[3]).toBeGreaterThan(pitch.b[2]);
   expect(pitch.b[2] - pitch.a[2]).toBeCloseTo(PITCH, 6);
   const pitches = (pitch.a[2] - 38 - crestU) / PITCH;
   expect(pitches).toBeCloseTo(Math.round(pitches), 6);
