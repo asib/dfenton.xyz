@@ -182,6 +182,16 @@ The knob's body (30 × 13.5 mm), ring (21 × 3 mm, which the document's printed 
 
 The default camera looks from just below the table, and the table patch is narrower than the cookie, so the assembled view shows the cookie, table and knob together. `tests/bench-cookie-mft-knob.test.mjs` covers the saved assets, legend colors, knob bounds, the pocket and lead-in, the knurl's depth and the plain option, the bolt's seat and reach, the build notes, each rejection, and the fixes for a bolt that would bottom out.
 
+### AirLock plug
+
+The **AirLock plug** at `/misc/airlock-plug/` screws into the stock end of a RIDGID 1-1/4 inch hose (VT2534) and gives that end a male DeWalt AirLock port, so a DWV9000 connector can stay on the hose. It is one printed part, Z up as printed, with the AirLock tip on the bed at Z=0 and the axis on Z. The page keeps the measured sizes of both ends: the Dimensions panel (`outputLabel`) lists them for the current settings.
+
+- **AirLock port:** the profile of a STEP model of a DeWalt AirLock port, with each downward-facing face at 40° from vertical: a 0.4 mm tip chamfer, the 42.5 mm spigot, the locking groove (front flank from 15.3 mm, 52° from the axis, down to a 38.9 mm floor that ends at 20.4 mm), the seat cone from 32 mm up to the 46.5 mm flange, whose top face is at 38 mm. Test spigots 42.5, 42.75 and 43 mm across were tried on a DWV9000, and 42.5 mm fit best.
+- **Hose thread:** `THREAD` holds one pitch of the hose's thread profile at zero clearance as 36 `[u, radius]` points, within 0.01 mm of the profile measured from the bore of a 3D model of RIDGID's camlock adapter ring: left-hand, 5.461 mm pitch. `Thread_clearance` comes off it all round; test threads 0.25, 0.5 and 0.75 mm inside it went into the stock end, and 0.75 mm fit best. The radius at angle `a` (anticlockwise from +X, seen from above) and height `z` is the profile at `u = z − 38 + a × 5.461 / 360`, so a crest drops as the angle grows. A 45° cone trims the top end 0.3 mm inside the thread root.
+- **Mesh:** OpenSCAD's booleans on a fine helix are slow, so the source builds one `polyhedron`: rows round the outside (the port's profile points, then every `Row` = 0.1 mm up the thread at `Steps` angles), rows round the bore, and flat caps. At 360 steps it matches the printed file (made by the same method in Python) within 0.01 mm; the default 120 steps stays within 0.01 mm of that and keeps the STL to 2.8 MB. The rows are worked out in functions the module calls, so conflict analysis, which evaluates the top-level assignments, doesn't sample the thread.
+
+`tests/airlock-plug.test.mjs` covers the saved STL, a closed mesh with no downward-facing face steeper than 40°, the port's radii, the thread against the table (hand, pitch and clearance), the thread length and lead-in, the Dimensions text, each rejection and the fixes for a bore too wide for the thread wall.
+
 ### SCAD drawings
 
 For new SCAD imports, include dimensioned assembly and part/joinery sheets, an all-sheets PDF, and a cut-list worksheet/CSV for woodworking by default unless the user narrows the scope. STEP entries should receive equivalent drawings once an importer is available; STEP import is not implemented yet. STL-only entries retain viewing without invented design dimensions.
