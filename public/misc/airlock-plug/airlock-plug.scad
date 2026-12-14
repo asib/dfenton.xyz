@@ -172,7 +172,15 @@ SLICES = [0.25, 0.625, 0.5];
 FRONT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // looking at the front, from -Y
 TOP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];     // looking down
 RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // from +X
-CUT = 0.001;  // the sections cut this far in front of the axis, clear of the slices' middle vertices
+// The sections cut this far in front of the axis. The plane crosses each
+// facet's diagonal near the slices' middle vertices, leaving a cut segment
+// about 1% of the outline's segment there; the site drops a cut segment
+// whose ends round to the same 0.0001 mm and welds ends 0.0001 mm apart,
+// so one between those sizes would leave the contour open. At 0.05 mm, and
+// with no outline segment shorter than 0.02 mm, every cut segment is long
+// enough to keep.
+CUT = 0.05;
+MIN_STEP = 0.02;
 
 // Witnesses as [whole mm, millionths], so they survive echo's six significant digits.
 function dp(p) = [for (n = p) [floor(n), round((n - floor(n)) * 1000000)]];
@@ -184,12 +192,16 @@ function section(crop, breaks = []) = [dp([CUT, 0, 0])[0], [for (n = crop) dp([n
 function bore_outline() = [for (k = [len(bore_rows()) - 1:-1:0]) [bore_rows()[k][1], bore_rows()[k][0]]];
 function port_outline() = [for (p = port_rows()) [p[1], p[0]]];
 // The thread at `phase` along it: its table's points, then every 0.05 mm
-// where the lead-in cone trims it.
+// where the lead-in cone trims it. A point within MIN_STEP of the one before
+// is dropped, such as where one pitch's last table point meets the next's
+// first, and so is one within 0.05 mm of the top, which the slices' top
+// moves down 0.01 mm.
 function thread_outline(phase) = let(
     trim = top - lead_height - 0.05,
     points = [for (k = [0:ceil(Thread_turns) + 1], p = THREAD) let(z = Flange_top - phase + k * Pitch + p[0]) if (z > Flange_top && z < trim) z],
-    zs = concat([Flange_top], points, [for (z = [trim:0.05:top - 0.01]) z], [top])
-) [for (z = zs) [min(thread_r(z - Flange_top + phase), lead_r + (top - z) * tan(Lead_in)), z]];
+    zs = concat([Flange_top], points, [for (z = [trim:0.05:top]) z]),
+    kept = concat([Flange_top], [for (i = [1:len(zs) - 1]) if (zs[i] - zs[i - 1] >= MIN_STEP && top - zs[i] >= 0.05) zs[i]], [top])
+) [for (z = kept) [min(thread_r(z - Flange_top + phase), lead_r + (top - z) * tan(Lead_in)), z]];
 
 // A wedge round the +X axis, 720 / FACETS degrees wide, its sides through
 // the outside body's vertices.

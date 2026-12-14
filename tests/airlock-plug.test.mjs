@@ -229,6 +229,14 @@ test('the section draws the port\'s profile and the thread\'s, the left half\'s 
   }
 }, SLOW);
 
+// Settings whose sections once came out open, where the section plane met
+// a tiny cut segment near the slices' middle vertices.
+test.each([[3.25, 0.75], [7.25, 0.75], [7.25, 0], [2.25, 0.25], [2.25, 1.5], [3.25, 1.5]])(
+  'the drawings compile at %p turns and %p mm clearance', (turns, clearance) => {
+    const sheet = drawing({ Thread_turns: turns, Thread_clearance: clearance });
+    expect(sheet.parts[0].views.map(v => v.profiles.length)).toEqual([1, 1, 1]);
+  }, SLOW);
+
 test.each([[2], [8]])('with %p turns the enlarged pitch stays clear of the lead-in', turns => {
   const top = 38 + turns * PITCH, leadIn = crest - (root - 0.3);
   const detail = drawing({ Thread_turns: turns }).parts[0].views[2];
