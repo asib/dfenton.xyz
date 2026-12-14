@@ -20,7 +20,7 @@
 // The thread is a male copy of the hose's own thread. Its profile was
 // measured from the bore of a 3D model of RIDGID's 1-1/4" camlock adapter
 // ring, which screws onto the hose: left-hand, 5.461 mm pitch, about 42.7 mm
-// across the ring's thread roots. The table at the end is that bore's
+// across the ring's thread roots. THREAD, under [Hidden], is that bore's
 // profile, made symmetric and limited to 39 degrees from vertical on its
 // downward-facing flank. Thread_clearance comes off it all round. Test
 // stubs at 0.25, 0.5 and 0.75 mm clearance screwed into the stock end best
