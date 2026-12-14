@@ -264,13 +264,13 @@ if (!is_undef($misc_drawing) && $misc_drawing) {
             dim("Front flank", [spigot_r, 0, Groove_start], [groove_r, 0, floor_start], "vertical", 1, 1),
             dim("Floor", [groove_r, 0, floor_start], [groove_r, 0, Groove_end], "vertical", 1, 2),
             dim("Back flank", [groove_r, 0, Groove_end], [spigot_r, 0, back_top], "vertical", 1, 3),
-            dim("Depth", [groove_r, 0, Groove_end], [spigot_r, 0, back_top], "horizontal", 1, 1)
+            dim("Groove depth", [groove_r, 0, Groove_end], [spigot_r, 0, back_top], "horizontal", 1, 1)
         ], section([port_r - 1, Groove_start - 2.5, spigot_r + 1, back_top + 2.5], ["top", "bottom"])],
         ["thread", "C / One pitch of hose thread", FRONT, [
             dim("Pitch", [crest_r, 0, detail_crest], [crest_r, 0, detail_crest + Pitch], "vertical", 1, 2),
             dim("39° flank", [thread_r(flank_start), 0, detail_base + Pitch + flank_start],
                 [thread_r(flank_end), 0, detail_base + Pitch + flank_end], "vertical", 1, 1),
-            dim("Depth", [root_r, 0, detail_crest + Pitch / 2], [crest_r, 0, detail_crest], "horizontal", 1, 1)
+            dim("Thread depth", [root_r, 0, detail_crest + Pitch / 2], [crest_r, 0, detail_crest], "horizontal", 1, 1)
         ], section([thread_bore_r - 1, detail_crest - 1, crest_r + 1, detail_crest + Pitch + 0.5], ["top", "bottom"])]
     ]]]);
     echo("DRAWING_V1", ["mm", [

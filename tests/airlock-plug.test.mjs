@@ -217,8 +217,8 @@ test('the drawings have the assembly views and a part sheet of three sections th
   expectDimensions([plug.views[0]], { Groove: [15.3], 'Floor end': [20.4], Seat: [32], 'Flange top': [38], Thread: [4 * PITCH],
     'Bore step': [34], Overall: [38 + 4 * PITCH], Spigot: [42.5], 'Groove floor': [38.9], 'Port bore': [34.9],
     'Thread bore': [32], 'Thread crests': [2 * (crest - 0.75)] });
-  expectDimensions([plug.views[1]], { 'Front flank': [1.4], Floor: [3.7], 'Back flank': [1.8 / Math.tan(40 * Math.PI / 180)], Depth: [1.8] });
-  expectDimensions([plug.views[2]], { Pitch: [PITCH], '39° flank': [2.8155 - 0.5001], Depth: [crest - root] });
+  expectDimensions([plug.views[1]], { 'Front flank': [1.4], Floor: [3.7], 'Back flank': [1.8 / Math.tan(40 * Math.PI / 180)], 'Groove depth': [1.8] });
+  expectDimensions([plug.views[2]], { Pitch: [PITCH], '39° flank': [2.8155 - 0.5001], 'Thread depth': [crest - root] });
   expect(plug.notes.slice(0, 2)).toEqual(['Hose thread: left-hand, 5.461 mm pitch, crests 41.16 mm and roots 37.27 mm across.',
     'The thread is 0.75 mm inside the profile measured from the bore of RIDGID\'s 1-1/4" camlock adapter ring (THREAD in the source).']);
 }, SLOW);
@@ -264,7 +264,7 @@ test('the drawings follow the spigot and the thread clearance', () => {
   const [section, groove] = sheet.parts[0].views;
   expect(dimensions([section]).Spigot).toEqual([43]);
   expect(dimensions([section])['Thread crests'][0]).toBeCloseTo(2 * (crest - 0.25), 4);
-  expect(dimensions([groove]).Depth[0]).toBeCloseTo(2.05, 6);
+  expect(dimensions([groove])['Groove depth'][0]).toBeCloseTo(2.05, 6);
   expect(dimensions([sheet.views[2]])['Thread roots'][0]).toBeCloseTo(2 * (root - 0.25), 4);
   expect(sheet.parts[0].notes[0]).toContain('crests 42.16 mm and roots 38.27 mm across.');
   expect(sheet.parts[0].notes[1]).toContain('The thread is 0.25 mm inside');
