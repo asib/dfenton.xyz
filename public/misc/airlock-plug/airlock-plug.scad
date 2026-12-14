@@ -248,7 +248,7 @@ if (!is_undef($misc_drawing) && $misc_drawing) {
             dim("Groove", [-spigot_r, 0, 0], [-spigot_r, 0, Groove_start], "vertical", -1, 1),
             dim("Floor end", [-spigot_r, 0, 0], [-groove_r, 0, Groove_end], "vertical", -1, 2),
             dim("Seat", [-spigot_r, 0, 0], [-spigot_r, 0, Seat], "vertical", -1, 3),
-            dim("Flange", [-spigot_r, 0, 0], [-flange_r, 0, Flange_top], "vertical", -1, 4),
+            dim("Flange top", [-spigot_r, 0, 0], [-flange_r, 0, Flange_top], "vertical", -1, 4),
             dim("Thread", [crest_r, 0, Flange_top], [lead_r, 0, top], "vertical", 1, 1),
             dim("Bore step", [port_r, 0, 0], [port_r, 0, Bore_step], "vertical", 1, 2),
             dim("Overall", [spigot_r, 0, 0], [lead_r, 0, top], "vertical", 1, 3),

@@ -214,7 +214,7 @@ test('the drawings have the assembly views and a part sheet of three sections th
   const [plug] = sheet.parts;
   expect(plug.views.map(v => [v.title, Boolean(v.section)])).toEqual([['A-A / Section through the axis', true],
     ['B / AirLock locking groove', true], ['C / One pitch of hose thread', true]]);
-  expectDimensions([plug.views[0]], { Groove: [15.3], 'Floor end': [20.4], Seat: [32], Flange: [38], Thread: [4 * PITCH],
+  expectDimensions([plug.views[0]], { Groove: [15.3], 'Floor end': [20.4], Seat: [32], 'Flange top': [38], Thread: [4 * PITCH],
     'Bore step': [34], Overall: [38 + 4 * PITCH], Spigot: [42.5], 'Groove floor': [38.9], 'Port bore': [34.9],
     'Thread bore': [32], 'Thread crests': [2 * (crest - 0.75)] });
   expectDimensions([plug.views[1]], { 'Front flank': [1.4], Floor: [3.7], 'Back flank': [1.8 / Math.tan(40 * Math.PI / 180)], Depth: [1.8] });
