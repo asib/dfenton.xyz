@@ -36,7 +36,7 @@ Port_bore = 34.9; // [30:0.1:36]
 // Radial clearance from the stock end's thread, all round
 Thread_clearance = 0.75; // [0:0.05:1.5]
 // Length of the thread, in turns of its 5.461 mm pitch
-Thread_turns = 4; // [1:0.25:8]
+Thread_turns = 4; // [2:0.25:8]
 // Diameter of the bore through the thread, narrower than the port's for a thicker wall under the thread
 Thread_bore = 32; // [26:0.1:35]
 
@@ -89,7 +89,10 @@ top = Flange_top + thread_length;
 crest_r = max([for (p = THREAD) p[1]]) - Thread_clearance;
 root_r = min([for (p = THREAD) p[1]]) - Thread_clearance;
 lead_r = root_r - Lead_in_inset;
+floor_start = Groove_start + (spigot_r - groove_r) / Flank_slope;  // the front flank reaches the floor
+back_top = Groove_end + (spigot_r - groove_r) / t;                 // the back flank reaches the spigot
 seat_top = Seat + (flange_r - spigot_r) / t;
+lead_height = crest_r - lead_r;  // the lead-in cone trims this much of the thread's top
 bore_step_top = Bore_step + (port_r - thread_bore_r) / t;
 groove_wall = groove_r - port_r;
 thread_wall = root_r - thread_bore_r;
@@ -109,8 +112,7 @@ function thread_r(u) = lookup(u - Pitch * floor(u / Pitch), THREAD) - Thread_cle
 // grows, which makes the thread left-hand. The bore's rows are [z, radius].
 function port_rows() = [
     [0, spigot_r - Tip_chamfer], [Tip_chamfer / t, spigot_r], [Groove_start, spigot_r],
-    [Groove_start + (spigot_r - groove_r) / Flank_slope, groove_r], [Groove_end, groove_r],
-    [Groove_end + (spigot_r - groove_r) / t, spigot_r], [Seat, spigot_r],
+    [floor_start, groove_r], [Groove_end, groove_r], [back_top, spigot_r], [Seat, spigot_r],
     [seat_top, flange_r], [Flange_top, flange_r]
 ];
 function thread_rows() = let(
@@ -146,11 +148,131 @@ module plug() {
 function mm(x) = round(x * 100) / 100;
 echo(str("AirLock port: spigot ", mm(Spigot_diameter), " mm across, bore ", mm(Port_bore), " mm"));
 echo(str("Locking groove: floor ", mm(Groove_floor_d), " mm across; front flank from ", mm(Groove_start), " to ",
-    mm(Groove_start + (spigot_r - groove_r) / Flank_slope), " mm from the tip, floor to ", mm(Groove_end), " mm"));
+    mm(floor_start), " mm from the tip, floor to ", mm(Groove_end), " mm"));
 echo(str("Seat: the DWV9000 stops at ", mm(Seat), " mm from the tip; flange ", mm(Flange_d), " mm across, top face at ", mm(Flange_top), " mm"));
 echo(str("Hose thread: left-hand, ", Pitch, " mm pitch, ", mm(thread_length), " mm long (", Thread_turns, " turns)"));
 echo(str("Thread crests ", mm(2 * crest_r), " mm and roots ", mm(2 * root_r), " mm across, ", mm(Thread_clearance),
     " mm inside the stock end's thread; bore ", mm(Thread_bore), " mm"));
 echo(str("Overall length ", mm(top), " mm"));
 
-color("#1d9e75") plug();
+// ---------------------------------------------------------------------------
+// Dimensioned drawings, for the site's private $misc_drawing pass. Drawings
+// draw a mesh's edges, which a fine helix would turn into a smear, so this
+// pass draws two bodies instead of the plug. The outside is the plug turned
+// round its axis with the thread drawn as its crest cylinder, for the
+// outside views. Inside it, two thin slices at 0 and 180 degrees carry the
+// thread's true profile at those angles, half a pitch apart as on the part;
+// the part sheet's sections cut only those slices. The slices' outline is
+// moved 0.01 mm into the material so the outside body hides them in the
+// outside views.
+FACETS = 24;  // round the outside body; the slices share its vertices
+INSET = 0.01;
+OUTSIDE = [0.125, 0.5, 0.375];
+SLICES = [0.25, 0.625, 0.5];
+FRONT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // looking at the front, from -Y
+TOP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];     // looking down
+RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // from +X
+CUT = 0.001;  // the sections cut this far in front of the axis, clear of the slices' middle vertices
+
+// Witnesses as [whole mm, millionths], so they survive echo's six significant digits.
+function dp(p) = [for (n = p) [floor(n), round((n - floor(n)) * 1000000)]];
+function dim(label, a, b, direction, side, tier = 1) = [label, dp(a), dp(b), direction, side, tier];
+function guide(a, b) = [dp(a), dp(b)];
+function section(crop, breaks = []) = [dp([CUT, 0, 0])[0], [for (n = crop) dp([n, 0, 0])[0]], breaks, [], []];
+
+// The outline as [radius, z]: up the outside from the tip, then down the bore.
+function bore_outline() = [for (k = [len(bore_rows()) - 1:-1:0]) [bore_rows()[k][1], bore_rows()[k][0]]];
+function port_outline() = [for (p = port_rows()) [p[1], p[0]]];
+// The thread at `phase` along it: its table's points, then every 0.05 mm
+// where the lead-in cone trims it.
+function thread_outline(phase) = let(
+    trim = top - lead_height - 0.05,
+    points = [for (k = [0:ceil(Thread_turns) + 1], p = THREAD) let(z = Flange_top - phase + k * Pitch + p[0]) if (z > Flange_top && z < trim) z],
+    zs = concat([Flange_top], points, [for (z = [trim:0.05:top - 0.01]) z], [top])
+) [for (z = zs) [min(thread_r(z - Flange_top + phase), lead_r + (top - z) * tan(Lead_in)), z]];
+
+// A wedge round the +X axis, 720 / FACETS degrees wide, its sides through
+// the outside body's vertices.
+module wedge() {
+    a = 360 / FACETS;
+    translate([0, 0, -1]) linear_extrude(top + 2) polygon([[0, 0], 100 * [cos(a), -sin(a)], 100 * [cos(a), sin(a)]]);
+}
+
+// An outline moved `dr` outward and off the tip and top faces.
+function inset(outline, dr) = [for (p = outline) [p[0] + dr, min(max(p[1], INSET), top - INSET)]];
+
+module drawing_bodies() {
+    color(OUTSIDE) rotate_extrude($fn = FACETS) polygon(concat(port_outline(),
+        [[crest_r, Flange_top], [crest_r, top - lead_height], [lead_r, top]], bore_outline()));
+    // The engine can't revolve this outline part way round, so each slice is
+    // a full revolution cut down to a wedge.
+    color(SLICES) for (a = [0, 180]) rotate([0, 0, a]) intersection() {
+        rotate_extrude($fn = FACETS) polygon(concat(
+            inset(concat(port_outline(), thread_outline(a / 360 * Pitch)), -INSET), inset(bore_outline(), INSET)));
+        wedge();
+    }
+}
+
+// One pitch of thread on the right of the section, crest to crest: the
+// whole pitch nearest the thread's middle, clear of the lead-in.
+crest_u = THREAD[search(max([for (p = THREAD) p[1]]), [for (p = THREAD) p[1]])[0]][0];
+detail_pitch = max(0, floor((thread_length - lead_height - crest_u - Pitch) / Pitch / 2));
+detail_base = Flange_top + detail_pitch * Pitch;
+detail_crest = detail_base + crest_u;
+flank_start = THREAD[6][0];  // the straight flank, 39 degrees from vertical, runs from here
+flank_end = THREAD[7][0];    // to here, just under the crest
+
+if (!is_undef($misc_drawing) && $misc_drawing) {
+    echo("PART_DRAWINGS_V1", [["plug", "AirLock plug", 1, [
+        str("Hose thread: left-hand, ", Pitch, " mm pitch, crests ", mm(2 * crest_r), " mm and roots ", mm(2 * root_r), " mm across."),
+        str("The thread is ", Thread_clearance, " mm inside the profile measured from the bore of RIDGID's 1-1/4\" camlock adapter ring (THREAD in the source)."),
+        "Sections through the axis: the right half at 0 degrees, the left at 180, so the left half's teeth sit half a pitch from the right's.",
+        str("AirLock groove: the front flank is ", round(atan(Flank_slope)), " degrees from the axis. Every downward-facing face, tip down as printed, is within ", Max_overhang, " degrees of vertical."),
+        "Print tip down, without supports. The defaults were printed in PETG with 4 walls and 30% infill."
+    ], SLICES, [
+        ["section", "A-A / Section through the axis", FRONT, [
+            dim("Groove", [-spigot_r, 0, 0], [-spigot_r, 0, Groove_start], "vertical", -1, 1),
+            dim("Floor end", [-spigot_r, 0, 0], [-groove_r, 0, Groove_end], "vertical", -1, 2),
+            dim("Seat", [-spigot_r, 0, 0], [-spigot_r, 0, Seat], "vertical", -1, 3),
+            dim("Flange", [-spigot_r, 0, 0], [-flange_r, 0, Flange_top], "vertical", -1, 4),
+            dim("Thread", [crest_r, 0, Flange_top], [lead_r, 0, top], "vertical", 1, 1),
+            dim("Bore step", [port_r, 0, 0], [port_r, 0, Bore_step], "vertical", 1, 2),
+            dim("Overall", [spigot_r, 0, 0], [lead_r, 0, top], "vertical", 1, 3),
+            dim("Spigot", [-spigot_r, 0, Groove_start], [spigot_r, 0, Groove_start], "horizontal", -1, 1),
+            dim("Groove floor", [-groove_r, 0, Groove_end], [groove_r, 0, Groove_end], "horizontal", -1, 2),
+            dim("Port bore", [-port_r, 0, 0], [port_r, 0, 0], "horizontal", -1, 3),
+            dim("Thread bore", [-thread_bore_r, 0, top], [thread_bore_r, 0, top], "horizontal", -1, 4),
+            dim("Thread crests", [-crest_r, 0, top - lead_height], [crest_r, 0, top - lead_height], "horizontal", 1, 1)
+        ], section([-flange_r - 1, -1, flange_r + 1, top + 1])],
+        ["groove", "B / AirLock locking groove", FRONT, [
+            dim("Front flank", [spigot_r, 0, Groove_start], [groove_r, 0, floor_start], "vertical", 1, 1),
+            dim("Floor", [groove_r, 0, floor_start], [groove_r, 0, Groove_end], "vertical", 1, 2),
+            dim("Back flank", [groove_r, 0, Groove_end], [spigot_r, 0, back_top], "vertical", 1, 3),
+            dim("Depth", [groove_r, 0, Groove_end], [spigot_r, 0, back_top], "horizontal", 1, 1)
+        ], section([port_r - 1, Groove_start - 2.5, spigot_r + 1, back_top + 2.5], ["top", "bottom"])],
+        ["thread", "C / One pitch of hose thread", FRONT, [
+            dim("Pitch", [crest_r, 0, detail_crest], [crest_r, 0, detail_crest + Pitch], "vertical", 1, 2),
+            dim("39° flank", [thread_r(flank_start), 0, detail_base + Pitch + flank_start],
+                [thread_r(flank_end), 0, detail_base + Pitch + flank_end], "vertical", 1, 1),
+            dim("Depth", [root_r, 0, detail_crest + Pitch / 2], [crest_r, 0, detail_crest], "horizontal", 1, 1)
+        ], section([thread_bore_r - 1, detail_base - 0.5, crest_r + 1, detail_crest + Pitch + 0.5], ["top", "bottom"])]
+    ]]]);
+    echo("DRAWING_V1", ["mm", [
+        ["front", "Front", FRONT, [
+            dim("Overall", [spigot_r, 0, 0], [lead_r, 0, top], "vertical", 1, 1),
+            dim("Flange top", [-spigot_r, 0, 0], [-flange_r, 0, Flange_top], "vertical", -1, 1),
+            dim("Flange", [-flange_r, 0, Flange_top], [flange_r, 0, Flange_top], "horizontal", -1, 1),
+            dim("Thread crests", [-crest_r, 0, top - lead_height], [crest_r, 0, top - lead_height], "horizontal", 1, 1)
+        ]],
+        ["top", "Top / thread end", TOP, [
+            dim("Thread bore", [-thread_bore_r, 0, top], [thread_bore_r, 0, top], "horizontal", 1, 1)
+        ]],
+        ["right", "Right / roots dashed", RIGHT, [
+            dim("Thread roots", [0, -root_r, top - lead_height], [0, root_r, top - lead_height], "horizontal", 1, 1)
+        ], [], [
+            guide([0, -root_r, Flange_top], [0, -root_r, top - lead_height]),
+            guide([0, root_r, Flange_top], [0, root_r, top - lead_height])
+        ]]
+    ]]);
+    drawing_bodies();
+} else color("#1d9e75") plug();

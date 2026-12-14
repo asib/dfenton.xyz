@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parameters, render } from 'openrscad-engine/node';
 import { analyzeConflicts, conflictInputs } from '../src/components/cad/conflicts';
+import { compileDrawings } from '../src/components/cad/drawingCompiler';
+import { dimensionValue } from '../src/components/cad/drawings';
 import { configuredSource, defaults, parseParameters } from '../src/components/cad/parameters';
 import { binaryStl } from '../src/components/cad/stl';
 
@@ -166,3 +168,85 @@ test('a bore too wide for the thread wall names the bore and the clearance as fi
   expect(conflict.fixes).toContainEqual({ input: 'Thread_bore', value: 34.2, change: 'lower' });
   expect(conflict.fixes).toContainEqual({ input: 'Thread_clearance', value: 0.6, change: 'lower' });
 });
+
+// Drawings take about two seconds each to compile.
+const SLOW = 60000;
+const drawing = changes => compileDrawings(configured(changes), render);
+const dimensions = views => {
+  const out = {};
+  for (const view of views) for (const d of view.dimensions) (out[d.label] ??= []).push(dimensionValue(d, view, 'mm'));
+  return out;
+};
+const expectDimensions = (views, expected) => {
+  const actual = dimensions(views);
+  expect(Object.keys(actual).sort()).toEqual(Object.keys(expected).sort());
+  for (const [label, values] of Object.entries(expected)) {
+    expect(actual[label]).toHaveLength(values.length);
+    values.forEach((value, i) => expect(actual[label][i]).toBeCloseTo(value, 4));
+  }
+};
+// Whether (u, v) lies inside a section view's contours, holes included.
+const solid = (view, u, v) => view.profiles.some(loops => {
+  let inside = false;
+  for (const loop of loops) for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+    const a = loop[i], b = loop[j];
+    if ((a[1] > v) !== (b[1] > v) && u < (b[0] - a[0]) * (v - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+});
+const crest = Math.max(...table.map(([, r]) => r)), root = Math.min(...table.map(([, r]) => r));
+const crestU = table.find(([, r]) => r === crest)[0];
+
+test('the drawings have the assembly views and a part sheet of three sections through the axis', () => {
+  const sheet = drawing();
+  expect(sheet.views.map(v => [v.id, v.title])).toEqual([['front', 'Front'], ['top', 'Top / thread end'], ['right', 'Right / roots dashed']]);
+  expectDimensions(sheet.views, { Overall: [38 + 4 * PITCH], 'Flange top': [38], Flange: [46.5],
+    'Thread crests': [2 * (crest - 0.75)], 'Thread bore': [32], 'Thread roots': [2 * (root - 0.75)] });
+  expect(sheet.views[2].guides).toHaveLength(2);
+  expect(sheet.parts.map(p => [p.id, p.title, p.quantity])).toEqual([['plug', 'AirLock plug', 1]]);
+  const [plug] = sheet.parts;
+  expect(plug.views.map(v => [v.title, Boolean(v.section)])).toEqual([['A-A / Section through the axis', true],
+    ['B / AirLock locking groove', true], ['C / One pitch of hose thread', true]]);
+  expectDimensions([plug.views[0]], { Groove: [15.3], 'Floor end': [20.4], Seat: [32], Flange: [38], Thread: [4 * PITCH],
+    'Bore step': [34], Overall: [38 + 4 * PITCH], Spigot: [42.5], 'Groove floor': [38.9], 'Port bore': [34.9],
+    'Thread bore': [32], 'Thread crests': [2 * (crest - 0.75)] });
+  expectDimensions([plug.views[1]], { 'Front flank': [1.4], Floor: [3.7], 'Back flank': [1.8 / Math.tan(40 * Math.PI / 180)], Depth: [1.8] });
+  expectDimensions([plug.views[2]], { Pitch: [PITCH], '39° flank': [2.8155 - 0.5001], Depth: [crest - root] });
+  expect(plug.notes.slice(0, 2)).toEqual(['Hose thread: left-hand, 5.461 mm pitch, crests 41.16 mm and roots 37.27 mm across.',
+    'The thread is 0.75 mm inside the profile measured from the bore of RIDGID\'s 1-1/4" camlock adapter ring (THREAD in the source).']);
+}, SLOW);
+
+test('the section draws the port\'s profile and the thread\'s, the left half\'s half a pitch from the right\'s', () => {
+  const [section] = drawing().parts[0].views;
+  // Port: spigot, groove floor and bore.
+  for (const [u, v, inside] of [[21.2, 10, true], [21.3, 10, false], [19.4, 18, true], [19.5, 18, false],
+    [17.5, 10, true], [17.4, 10, false], [-21.2, 10, true], [-19.5, 18, false]]) expect(solid(section, u, v)).toBe(inside);
+  // Thread, clear of the lead-in: the right half is at 0 degrees, the left at 180.
+  for (let z = 38.3; z < 38 + 4 * PITCH - 2.5; z += 0.37) {
+    const right = profile(z - 38) - 0.75, left = profile(z - 38 + PITCH / 2) - 0.75;
+    expect([solid(section, right - 0.03, z), solid(section, right + 0.03, z)]).toEqual([true, false]);
+    expect([solid(section, -left + 0.03, z), solid(section, -left - 0.03, z)]).toEqual([true, false]);
+  }
+}, SLOW);
+
+test.each([[2], [8]])('with %p turns the enlarged pitch stays clear of the lead-in', turns => {
+  const top = 38 + turns * PITCH, leadIn = crest - (root - 0.3);
+  const detail = drawing({ Thread_turns: turns }).parts[0].views[2];
+  const pitch = detail.dimensions.find(d => d.label === 'Pitch');
+  expect(pitch.a[2]).toBeGreaterThan(38);
+  expect(pitch.b[2]).toBeLessThanOrEqual(top - leadIn);
+  expect(pitch.b[2] - pitch.a[2]).toBeCloseTo(PITCH, 6);
+  const pitches = (pitch.a[2] - 38 - crestU) / PITCH;
+  expect(pitches).toBeCloseTo(Math.round(pitches), 6);
+}, SLOW);
+
+test('the drawings follow the spigot and the thread clearance', () => {
+  const sheet = drawing({ Spigot_diameter: 43, Thread_clearance: 0.25 });
+  const [section, groove] = sheet.parts[0].views;
+  expect(dimensions([section]).Spigot).toEqual([43]);
+  expect(dimensions([section])['Thread crests'][0]).toBeCloseTo(2 * (crest - 0.25), 4);
+  expect(dimensions([groove]).Depth[0]).toBeCloseTo(2.05, 6);
+  expect(dimensions([sheet.views[2]])['Thread roots'][0]).toBeCloseTo(2 * (root - 0.25), 4);
+  expect(sheet.parts[0].notes[0]).toContain('crests 42.16 mm and roots 38.27 mm across.');
+  expect(sheet.parts[0].notes[1]).toContain('The thread is 0.25 mm inside');
+}, SLOW);
