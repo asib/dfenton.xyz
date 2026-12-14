@@ -149,7 +149,7 @@ test('the dimensions panel lists the port and thread sizes', () => {
 test.each([
   [{ Spigot_diameter: 38.9 }, 'The spigot must be wider than the groove floor.'],
   [{ Port_bore: 36 }, 'The port bore must leave a wall under the groove.'],
-  [{ Thread_bore: 34.5 }, 'The thread bore must leave a wall under the thread.'],
+  [{ Thread_bore: 34.5 }, 'The thread bore must leave a wall under the thread and its lead-in.'],
   [{ Port_bore: 31 }, "The thread bore can't be wider than the port bore."],
   [{ Spigot_diameter: 47 }, 'The flange must be wider than the spigot.'],
 ])('rejects %j', (changes, message) => {
@@ -163,10 +163,11 @@ test('a bore too wide for the thread wall names the bore and the clearance as fi
   const values = { ...defaults(schema), Thread_bore: 34.5 };
   const [conflict, ...rest] = await analyzeConflicts(configured({ Thread_bore: 34.5 }), conflictInputs(schema, values), render, { precision: 0.1 });
   expect(rest).toEqual([]);
-  expect(conflict.message).toBe('The thread bore must leave a wall under the thread.');
-  // 1.5 mm under the 37.27 mm roots leaves 34.27 mm; a 34.5 mm bore needs the roots 0.6 mm inside the stock end's.
-  expect(conflict.fixes).toContainEqual({ input: 'Thread_bore', value: 34.2, change: 'lower' });
-  expect(conflict.fixes).toContainEqual({ input: 'Thread_clearance', value: 0.6, change: 'lower' });
+  expect(conflict.message).toBe('The thread bore must leave a wall under the thread and its lead-in.');
+  // The lead-in cuts 0.3 mm inside the 37.27 mm roots, to 36.67 mm, and 1.5 mm under that leaves 33.67 mm.
+  // A 34.5 mm bore needs the lead-in at 37.5 mm, so the roots 0.34 mm inside the stock end's.
+  expect(conflict.fixes).toContainEqual({ input: 'Thread_bore', value: 33.6, change: 'lower' });
+  expect(conflict.fixes).toContainEqual({ input: 'Thread_clearance', value: 0.3, change: 'lower' });
 });
 
 // Drawings take about two seconds each to compile.

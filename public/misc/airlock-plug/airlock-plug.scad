@@ -95,11 +95,11 @@ seat_top = Seat + (flange_r - spigot_r) / t;
 lead_height = crest_r - lead_r;  // the lead-in cone trims this much of the thread's top
 bore_step_top = Bore_step + (port_r - thread_bore_r) / t;
 groove_wall = groove_r - port_r;
-thread_wall = root_r - thread_bore_r;
+thread_wall = lead_r - thread_bore_r;  // thinnest at the top end, where the lead-in cuts inside the roots
 
 assert(spigot_r > groove_r, "The spigot must be wider than the groove floor.");
 assert(groove_wall >= Min_wall, "The port bore must leave a wall under the groove.");
-assert(thread_wall >= Min_wall, "The thread bore must leave a wall under the thread.");
+assert(thread_wall >= Min_wall, "The thread bore must leave a wall under the thread and its lead-in.");
 assert(Thread_bore <= Port_bore, "The thread bore can't be wider than the port bore.");
 assert(flange_r > spigot_r, "The flange must be wider than the spigot.");
 
