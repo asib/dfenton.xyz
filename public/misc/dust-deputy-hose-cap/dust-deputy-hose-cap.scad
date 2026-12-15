@@ -346,9 +346,10 @@ CAP = [29, 158, 117] / 255;  // #1d9e75
 SEAL = [83, 74, 183] / 255;  // #534ab7
 
 // ---------------------------------------------------------------------------
-// Dimensioned drawings, for the site's private $misc_drawing pass. It draws
-// the cap with its seal in place, whatever the View, at 24 facets round, so
-// the drawings show the outline rather than every facet's edge.
+// Dimensioned drawings, for the site's private $misc_drawing pass. This pass
+// draws the cap and the seal in place, whatever the View, at 24 facets round
+// rather than 180: the views draw every facet's edge, and 180 would turn
+// each curved face into a smear of lines.
 FRONT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // from -Y, the DeWalt loop behind
 TOP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];     // looking down on the sleeve's end
 RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // from +X, the loop on the right
