@@ -172,9 +172,8 @@ Knob_clearance = 2; // [0:0.5:10]
 
 /* [Hidden] */
 
-// A drawing shows every facet's edge, so the drawing pass uses fewer facets.
 drawing_pass = !is_undef($misc_drawing) && $misc_drawing;
-$fn = drawing_pass ? 24 : 48;
+$fn = 48;
 eps = 0.01;
 
 // 1/4" NPT male thread on the reference fitting, and a stub of its tube.
@@ -548,8 +547,7 @@ module zone_links(i, j, pointed) {
 // meet the corners.
 module section(r, c, pointed) {
     top = point_depth(r, c);
-    step_angle = drawing_pass ? 15 : 7.5;
-    n = ceil((90 - roof_angle) / step_angle);
+    n = ceil((90 - roof_angle) / 7.5);
     step = (90 - roof_angle) / n;
     polygon(pointed
         ? concat(
@@ -560,7 +558,7 @@ module section(r, c, pointed) {
             [[r, -0.05]])
         : concat(
             [[-r, -0.05]],
-            [for (a = [180:-step_angle:0]) [r * cos(a), c + r * sin(a)]],
+            [for (a = [180:-7.5:0]) [r * cos(a), c + r * sin(a)]],
             [[r, -0.05]]));
 }
 
@@ -891,10 +889,7 @@ echo("PIECES_V1", [
 
 // Dimensioned drawings for the site's private $misc_drawing pass: the pod
 // pulled down onto its MFT platform, its bottom face on the bed, with a sheet
-// for each. Witnesses are in millimetres, in that pass's coordinates. The
-// pass draws curves with 24 facets rather than 48, and the grooves' and
-// channels' round sides in 15-degree steps rather than 7.5, since a drawing
-// shows every facet's edge.
+// for each. Witnesses are in millimetres, in that pass's coordinates.
 FRONT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // Looking at the front face.
 TOP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];     // Looking down; the back is at the top.
 RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // From +X; the front is at the left.

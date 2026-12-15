@@ -234,6 +234,19 @@ test('the drawings show the pod on its platform, with a sheet for each and a sec
     'Length: 132', 'Width: 86', 'Pocket: 61', 'Pocket: 76', 'Stop wall: 3', 'Dog spacing: 96', 'Rod hole: 7', 'Bed: 6', 'Stops: 6']));
 }, 30000);
 
+test('the top face draws its round-bottomed channels by their rims, not their facets', () => {
+  const top = compileDrawings(source, render).parts[0].views[0];
+  const within = (lines, x0, x1, y0, y1) => lines.filter(([a, b, c, d]) =>
+    Math.min(a, c) >= x0 && Math.max(a, c) <= x1 && Math.min(b, d) >= y0 && Math.max(b, d) <= y1);
+  // Across the back zone's channel, behind its middle, the only lines are
+  // the channel's two rims, 6 mm apart.
+  const across = top.lines.filter(([a, b, c, d]) => Math.min(a, c) < 0.5 && Math.max(a, c) > 0.5 && Math.min(b, d) > 18 && Math.max(b, d) < 25);
+  expect(across.map(([, b, , d]) => Math.round((b + d) * 5) / 10).sort()).toEqual([18.5, 24.5]);
+  // The straight runs reach 0.1 mm into the bends, at x = ±8.1, and stand
+  // about 0.01 mm proud of the bends' facets there: too small a step to draw.
+  for (const x of [-8.1, 8.1]) expect(within(top.lines, x - 0.05, x + 0.05, 18, 25)).toEqual([]);
+}, 30000);
+
 test('a 3 x 3 grid draws its zone pitch, the hole in the middle zone and the drop', () => {
   const sheet = compileDrawings(configured(grid3), render);
   const pod = sheet.parts[0];

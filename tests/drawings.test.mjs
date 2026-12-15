@@ -11,14 +11,14 @@ const source = readFileSync(new URL('../public/misc/tool-tote/tool-tote.scad', i
 const schema = parseParameters(parameters(source));
 const initial = defaults(schema);
 const front = { id: 'front', title: 'Front', axes: [[1,0,0], [0,0,1], [0,-1,0]], dimensions: [] };
-function projection(text) {
+function projection(text, view = front) {
   const result = render(text);
   try {
     expect(result.ok).toBe(true);
     const mesh = displayMesh(result.preview_positions, result.preview_normals, result.groups) ?? {
       positions: result.positions, normals: result.normals, groups: [{start:0, count:result.positions.length/3}],
     };
-    return projectDrawing(mesh, front);
+    return projectDrawing(mesh, view);
   } finally { result.free(); }
 }
 function covers(lines, x, y) {
@@ -43,6 +43,40 @@ describe('orthographic visible edges', () => {
   test('retains seams between touching physical pieces', () => {
     const view = projection('color("red") cube([5,1,5]); color("blue") translate([5,0,0]) cube([5,1,5]);');
     expect(covers(view.lines,5,2.5)).toBe(true);
+  });
+  test('outlines curved surfaces instead of drawing their facets', () => {
+    // An upright cylinder seen side on: its two sides and its ends, and no
+    // lines down its face between them.
+    const upright = projection('cylinder(r=10,h=20,$fn=48);');
+    expect(covers(upright.lines,-10,10)).toBe(true);
+    expect(covers(upright.lines,10,10)).toBe(true);
+    expect(covers(upright.lines,0,20)).toBe(true);
+    expect(upright.lines.filter(([a,b,c,d]) => Math.abs(a-c) < 0.001 && Math.abs(b-d) > 1)).toHaveLength(2);
+    // Lying along the view, the same cylinder shows the circle at its end.
+    const lying = projection('rotate([90,0,0]) cylinder(r=10,h=20,$fn=48);');
+    expect(covers(lying.lines,10,0)).toBe(true);
+    expect(lying.lines.every(([a,b,c,d]) => Math.abs(Math.hypot(a,b)-10) < 0.01 && Math.abs(Math.hypot(c,d)-10) < 0.01)).toBe(true);
+    // A sphere shows only its outline: no line crosses its middle.
+    const sphere = projection('sphere(r=10,$fn=48);');
+    expect(sphere.lines.length).toBeGreaterThan(0);
+    expect(sphere.lines.every(([a,b,c,d]) => Math.hypot(a,b) > 9.5 && Math.hypot(c,d) > 9.5)).toBe(true);
+  });
+  test('ignores steps too small to draw, such as overlapping solids leave', () => {
+    // From the right, a box with its lower half 0.01 mm proud shows no step
+    // halfway up; at 0.1 mm the step is drawn.
+    const right = { id: 'right', title: 'Right', axes: [[0,1,0], [0,0,1], [1,0,0]], dimensions: [] };
+    const step = proud => projection(`cube([10,10,10]); cube([10+${proud},10,5]);`, right);
+    const small = step(0.01);
+    expect(covers(small.lines,5,5)).toBe(false);
+    for (const [y,z] of [[0,2.5],[0,7.5],[10,2.5],[10,7.5],[5,0],[5,10]]) expect(covers(small.lines,y,z)).toBe(true);
+    expect(covers(step(0.1).lines,5,5)).toBe(true);
+  });
+  test('draws the creases of coarse polygons as edges', () => {
+    // A hexagonal prism's sides meet at 60 degrees, so each corner on the
+    // near side shows, at x = -10, -5, 5 and 10.
+    const view = projection('cylinder(r=10,h=20,$fn=6);');
+    const corners = view.lines.filter(([a,b,c,d]) => Math.abs(a-c) < 0.001 && Math.abs(b-d) > 1).map(([a]) => Math.round(a)).sort((x,y) => x-y);
+    expect(corners).toEqual([-10,-5,5,10]);
   });
 });
 
