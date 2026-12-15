@@ -22,7 +22,7 @@
 //   DeWalt: a loop at the front on +Y. The clip slides under the loop's bar
 //           and its barb springs up behind the bar. The cap's surface is
 //           lowered under the clip so the clip can flex.
-//   RIDGID: a groove all the way round. The lever's hook rides up a ramp
+//   RIDGID: a groove round all but the DeWalt loop. The lever's hook rides up a ramp
 //           from the front, climbs a crest at the groove's overhanging edge
 //           and snaps down into the groove. Put the lever anywhere but under
 //           the DeWalt loop.
@@ -366,7 +366,7 @@ if (!is_undef($misc_drawing) && $misc_drawing) {
         ["cap", "Cap", 1, [
             "Print front face down in PETG, without supports: no downward-facing face is past 40 degrees from vertical.",
             str("RIDGID catch: ramp and crest ", rg_ramp_angle, " degrees from the axis; the catch's edge undercuts ", rg_undercut, " degrees."),
-            "The catch runs all the way round; the DeWalt loop's legs and bar stand on +Y.",
+            "The catch runs round all but the DeWalt loop, whose legs and bar stand on +Y.",
             "The seal groove takes the TPU seal or an AS568-140 O-ring (56.82 x 2.62 mm).",
             "A hose clamp in the seat squeezes the sleeve's fingers onto the Dust Deputy's inlet."
         ], CAP, [
