@@ -194,6 +194,18 @@ The **AirLock plug** at `/misc/airlock-plug/` screws into the stock end of a RID
 
 `tests/airlock-plug.test.mjs` covers the saved STL, a closed mesh with no downward-facing face steeper than 40°, the port's radii, the thread against the table (hand, pitch and clearance), the thread length and lead-in, the Dimensions text, each rejection and the fixes for a bore too wide for the thread wall. For the drawings it covers the views and their dimensions, a Top view with no line across the flange ring (the slices stay hidden), the section's contours against the port's radii and the thread table at 0° and 180°, closed sections at six settings whose sections once came out open, the enlarged pitch and its crop at 2 and 8 turns, and the dimensions and notes following the spigot and the clearance.
 
+### Grinder rest mount
+
+The **Sliding mount for a grinder tool rest** at `/misc/grinder-rest-mount/` goes between a bench and the Veritas Grinder Tool Rest (05M23.01), so the rest can slide toward and away from the wheel. It is five printed parts (base, sled, knob, shoe and four pads) plus M6 hardware. The bench top is Z=0, the base's wheel end is at Y=0 and the operator stands toward −Y, so the cube's Front is the operator's side. Each single-part view turns the part over as it prints.
+
+- **Bevels:** the sled rests only on two 45° bevels along the base's top edges, which centre the sled however the parts print. `Seat_gap` keeps the flat faces apart: a base or sled printed up to twice that too wide or too narrow still seats on the bevels, and only the sled's height changes.
+- **Lock:** the shoe holds the lock bolt's hex head in the base's channel. The channel's lips, the sled and the knob's nut are the clamped stack, and `Lock_bolt_length` is checked against it.
+- **Measured defaults:** the foot (19.5 mm in front of its row of slots, 36.65 mm behind, 8 mm thick) and the M6 hardware (heads 9.46 mm across the flats, a nut 9.83 mm across and 4.86 mm thick) were measured on one set. The 28.575 mm stud spacing is from the tool rest's instructions. The foot's width and its upright are drawn from a photo, for reference only.
+- **Solids:** the base, sled and shoe bodies are `polyhedron`s through parallel outlines (`rings`). Built with `hull()`, the base wasn't closed at about 7% of random settings, mostly long ones, and the engine then skipped its cuts. The knob's outline is worked out as tangent arcs, because the engine's `offset()` rounds its concave outline wrongly.
+- **Drawings:** the `$misc_drawing` pass draws the printed parts and bolts assembled, without the bench and the foot, with fewer facets. Touching bodies that share a color (bolt, nut, washer, the four pads) get colors one step of blue apart, so each section closes. The joint sheet cuts through the lock bolt and marks the two bevels as the contact.
+
+`tests/grinder-rest-mount.test.mjs` covers the saved assets, legend colors, each printed part's size, volume, closed mesh and overhangs, the sled touching the base on the bevels only (also with a base 0.5 mm narrow), clearances along the travel, hex pockets that stop their heads turning, the explosion and sled position, the build notes, each rejection, settings whose base once wasn't closed, the drawings' dimensions and the wood-screw option.
+
 ### SCAD drawings
 
 For new SCAD imports, include dimensioned assembly and part/joinery sheets, an all-sheets PDF, and a cut-list worksheet/CSV for woodworking by default unless the user narrows the scope. STEP entries should receive equivalent drawings once an importer is available; STEP import is not implemented yet. STL-only entries retain viewing without invented design dimensions.
