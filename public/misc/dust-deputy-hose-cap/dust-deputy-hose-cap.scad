@@ -64,7 +64,7 @@ Clamp_width = 14.5; // [8:0.5:16]
 /* [Hose ends] */
 // Added to the RIDGID end's diameter for the bore
 Bore_clearance = 0.3; // [0:0.05:1]
-// Height of the RIDGID catch's crest above the hose's surface. The hook lifts 4.76 mm with the lever pressed.
+// Height of the RIDGID catch's crest above the hose's surface. The hook stands 2.78 mm above the hose at rest and 4.76 mm with the lever pressed.
 Catch_crest = 4.6; // [3.6:0.05:4.75]
 // Room for the RIDGID hook past the catch's edge
 Catch_room = 1.2; // [0.4:0.05:2]
