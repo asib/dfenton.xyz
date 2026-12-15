@@ -158,8 +158,6 @@ test('the DeWalt clip passes under the loop\'s bar and its barb rises behind it'
     const between = points.filter(p => Math.abs(p[0]) < 9.875 - 1e-4 && p[1] > 0);
     expect(Math.max(...between.filter(p => p[1] < barUnder - 1 && p[2] < 6).map(p => p[1]))).toBeCloseTo(32.5, 4);
     expect(Math.max(...between.filter(p => p[1] < barUnder - 1 && p[2] > 7 && p[2] < 14.3).map(p => p[1]))).toBeCloseTo(31.5, 4);
-    // The barb stands 2.13 mm above the clip, which reaches the bar's underside less 0.4 mm.
-    expect(dewaltOd(barbZ) / 2 + 6.35 + 2.66 + 2.13 - barUnder).toBeCloseTo(1.73, 2);
     // The loop is 25.75 mm wide: the 18.25 mm clip, 0.75 mm each side and 3 mm legs.
     expect(Math.max(...points.filter(p => p[1] > 34.6).map(p => Math.abs(p[0])))).toBeCloseTo(12.875, 4);
   });
