@@ -327,7 +327,7 @@ module seal() { rotate_extrude() seal_profile(); }
 function mm(x) = round(x * 100) / 100;
 echo(str("Bore: ", mm(2 * r_b0), " mm across at the front face, narrowing to ", mm(2 * r_bT), " mm at the inlet's rim, ", mm(T), " mm in"));
 echo(str("Sleeve: ", mm(2 * r_si), " mm inside, ", mm(2 * r_so), " mm outside, ", mm(Sleeve_length), " mm over the inlet; ",
-    Slots, " slots; clamp seat ", mm(Clamp_width), " mm wide, ", mm(zc0), " to ", mm(zc1), " mm from the front"));
+    Slots, Slots == 1 ? " slot" : " slots", "; clamp seat ", mm(Clamp_width), " mm wide, ", mm(zc0), " to ", mm(zc1), " mm from the front"));
 echo(str("Seal groove: ", mm(o_z0), " to ", mm(o_z1), " mm from the front, ", mm(2 * o_r), " mm across at the bottom"));
 echo(str("TPU seal: ", mm(2 * seal_r_out), " mm outside, ", mm(2 * seal_r_front), " mm inside at the front, lip tip ",
     mm(2 * seal_r_tip), " mm across, ", mm(seal_h), " mm tall"));
