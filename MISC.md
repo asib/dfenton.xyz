@@ -182,6 +182,17 @@ The knob's body (30 × 13.5 mm), ring (21 × 3 mm, which the document's printed 
 
 The default camera looks from just below the table, and the table patch is narrower than the cookie, so the assembled view shows the cookie, table and knob together. `tests/bench-cookie-mft-knob.test.mjs` covers the saved assets, legend colors, knob bounds, the pocket and lead-in, the knurl's depth and the plain option, the bolt's seat and reach, the build notes, each rejection, and the fixes for a bolt that would bottom out.
 
+### Grinder angle gauge
+
+The **Angle gauge for a grinder tool rest** at `/misc/grinder-angle-gauge/` sets a grinder's flat tool rest to a bevel angle. A block seats on the stopped wheel on two pads, and a sole under the block's tail slides on a ramp until the slot between the two closes on the tool, which lowers the foot by what that tool's thickness needs. The wheel's axis runs along X through the origin and the operator stands toward −Y. `Plate_side` mirrors the gauge; the block's lettering stays readable on both hands.
+
+- **Geometry:** the model is worked out in the plane of the side view (x toward the wheel, y up from the rest) and extruded along z from the side plate's outer face. `rotate([90, 0, 90])` turns that view into the site's Y, Z and X. The sole doesn't depend on the bevel angle, the wheel or the thickness range, so blocks share one sole.
+- **Accuracy:** a straight ramp only approximates the height the bevel needs, so each block splits the difference. The build notes give the worst error across the thickness range (0.05° for the defaults, 0.17° for a 6 inch wheel), worked out from the chord between where the tool's two faces meet the wheel. `Ramp_angle` can be tuned for other wheels.
+- **Outlines:** the engine's `offset()` gave outlines that weren't closed, so the drawn-in first layers (`inset`), the side plate's rounded corners (`round_corner`) and the knob's outline are worked out as points.
+- **Drawings:** the `$misc_drawing` pass stands the gauge on a flat surface, closed on the thinnest tool, without the lettering and the drawn-in first layers, whose small steps left sections open. The plate side is drawn from the right or the left to suit the hand.
+
+`tests/grinder-angle-gauge.test.mjs` covers the saved assets, legend colors, each printed part's size, volume and closed mesh, the mirrored hand, the bevel and slot width measured from the meshes alone against the build notes, the sole's and bolt's clearances, hex pockets that stop their hardware turning, the explosion, each rejection, a range of settings, and both hands' drawings.
+
 ### AirLock plug
 
 The **AirLock plug** at `/misc/airlock-plug/` screws into the stock end of a RIDGID 1-1/4 inch hose (VT2534) and gives that end a male DeWalt AirLock port, so a DWV9000 connector can stay on the hose. It is one printed part, Z up as printed, with the AirLock tip on the bed at Z=0 and the axis on Z. The page keeps the measured sizes of both ends: the Dimensions panel (`outputLabel`) lists them for the current settings.
