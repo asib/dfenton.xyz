@@ -106,6 +106,13 @@ test.each([
   });
 });
 
+// The lowered surface under the DeWalt clip follows the catch's edge, so no setting leaves the crest
+// overhanging it.
+test.each([[{ Catch_room: 0.4 }], [{ Catch_room: 2 }], [{ Catch_crest: 3.6 }], [{ Catch_crest: 4.75 }]])(
+  'with %j the cap has no overhang past 40 degrees', changes => {
+    compile({ View: 'cap', ...changes }, result => expect(solidity(triangles(result.positions))[1]).toBeLessThanOrEqual(40.001));
+  });
+
 test('the bore fits the RIDGID end with 0.3 mm to spare, and the sleeve the 64 mm inlet with 0.25 mm', () => {
   compile({ View: 'cap' }, result => {
     const tris = triangles(result.positions);

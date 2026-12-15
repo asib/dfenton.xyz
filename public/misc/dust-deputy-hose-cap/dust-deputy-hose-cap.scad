@@ -132,7 +132,6 @@ dw_bar_chamfer = 1.0;   // lead-in under the bar's front edge
 relief_front = 32.5;    // cap surface under the clip, over the seal groove
 relief_back = 31.5;     // cap surface under the clip's tab, behind the groove
 relief_step_z = 6.0;    // where the surface steps down (over 1 mm)
-relief_end = 14.3;      // the lowered surface runs back to here
 
 // RIDGID catch
 rg_ramp_start_h = 2.0;  // the ramp starts this far above the bore at the front face
@@ -175,6 +174,7 @@ ramp_r0 = r_b0 + rg_ramp_start_h;
 band_r = rg_rh_hook + rg_band_h;
 crest_r = rg_rh_hook + Catch_crest;
 lip_z = rg_hook_z - Catch_room;               // the catch's edge
+relief_end = lip_z + 0.2;                     // the lowered surface under the DeWalt clip runs just past the edge
 crest_z1 = lip_z - rg_crest_flat;
 crest_z0 = crest_z1 - (crest_r - band_r) / tan(rg_crest_angle);
 band_z0 = (band_r - ramp_r0) / tan(rg_ramp_angle);
