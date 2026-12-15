@@ -156,16 +156,17 @@ echo(str("Thread crests ", mm(2 * crest_r), " mm and roots ", mm(2 * root_r), " 
 echo(str("Overall length ", mm(top), " mm"));
 
 // ---------------------------------------------------------------------------
-// Dimensioned drawings, for the site's private $misc_drawing pass. Drawings
-// draw a mesh's edges, which a fine helix would turn into a smear, so this
-// pass draws two bodies instead of the plug. The outside is the plug turned
-// round its axis with the thread drawn as its crest cylinder, for the
-// outside views. Inside it, two thin slices at 0 and 180 degrees carry the
-// thread's true profile at those angles, half a pitch apart as on the part;
-// the part sheet's sections cut only those slices. The slices' outline is
-// moved 0.01 mm into the material, off the tip, the flange top and the top,
-// so the outside body hides them in the outside views.
-FACETS = 24;  // round the outside body; the slices share its vertices
+// Dimensioned drawings, for the site's private $misc_drawing pass. Drawn as
+// itself, the plug's thread would show its crests and roots as helical
+// creases, broken into steps by the mesh's rows, so this pass draws the
+// thread as drawings usually do, with two bodies instead of the plug. The
+// outside is the plug turned round its axis with the thread drawn as its
+// crest cylinder, for the outside views. Inside it, two thin slices at 0 and
+// 180 degrees carry the thread's true profile at those angles, half a pitch
+// apart as on the part; the part sheet's sections cut only those slices.
+// The slices' outline is moved 0.01 mm into the material, off the tip, the
+// flange top and the top, so the outside body hides them in the outside views.
+FACETS = Steps;  // round the outside body, as round the plug; the slices share its vertices
 INSET = 0.01;
 OUTSIDE = [0.125, 0.5, 0.375];
 SLICES = [0.25, 0.625, 0.5];
@@ -174,7 +175,7 @@ TOP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];     // looking down
 RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // from +X
 // The sections cut this far in front of the axis. The plane crosses each
 // facet's diagonal near the slices' middle vertices, leaving a cut segment
-// about 1% of the outline's segment there; the site drops a cut segment
+// about 5% of the outline's segment there; the site drops a cut segment
 // whose ends round to the same 0.0001 mm and welds ends 0.0001 mm apart,
 // so one between those sizes would leave the contour open. At 0.05 mm, and
 // with no thread outline segment shorter than 0.02 mm (thread_outline drops
