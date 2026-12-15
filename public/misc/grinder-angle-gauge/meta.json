@@ -1,0 +1,79 @@
+{
+  "type": "cad",
+  "title": "Angle gauge for a grinder tool rest",
+  "description": "A 3D-printed gauge that sets a bench grinder's tool rest to a bevel angle. Its slot closes on your chisel or plane iron, which sets the gauge for the tool's thickness. Choose the angle and your wheel's size, then download the parts to print.",
+  "date": "2026-12-15",
+  "preview": "preview.webp",
+  "previewDark": "preview-dark.webp",
+  "model": "grinder-angle-gauge.stl",
+  "displayModel": "grinder-angle-gauge-display.json",
+  "source": "grinder-angle-gauge.scad",
+  "camera": [
+    1.35,
+    -1.6,
+    0.95
+  ],
+  "notes": "A grinder's flat tool rest sets the bevel angle by how far the rest sits from the wheel's axis, and that distance depends on the tool's thickness as well as the angle. This gauge works both out by its shape. Stand the gauge on a flat surface, loosen the knob, lay the tool in the slot with its tip against the side plate, press the block down and tighten the knob. Then seat the nose on the stopped wheel with the lip against the wheel's flat side, bring the rest up until the foot sits flat on the rest, and lock the rest. Light under one side of the foot means the rest is tilted across its width, which grinds a skewed edge. The gauge can't show a rest that is turned in its own plane; that matters only when a jig or fence follows the rest's edge or groove. By its geometry the default gauge is within about 0.05° for tools from 2 to 8 mm thick. Printing and seating add to that, so confirm the setting with marker ink on the bevel and a light grind. Measure your wheel's diameter, because a worn wheel is smaller than its label. Print one block for each bevel angle; one sole and one knob fit them all. A right-hand block needs a right-hand sole. Each part is already turned the way it prints, with no supports: choose a single-part view before downloading an STL. The block and the sole print standing on end, so every face that sets the angle is a vertical wall; a 5 mm brim holds them down, and the seam is best kept off the jaws, the ramp and the pads. Solid plastic in the side plate and round the bolt takes the clamping. The lock takes one M6 x 70 hex bolt, a washer and a nut pressed into the knob. The wheel, the rest and the tool are reference geometry. Unplug the grinder first, and never use the gauge with the wheel turning.",
+  "customizer": {
+    "outputLabel": "Build notes",
+    "drawings": true,
+    "conditions": {
+      "Explode": {
+        "parameter": "View",
+        "value": "assembly"
+      },
+      "Tool_thickness": {
+        "parameter": "View",
+        "value": "assembly"
+      },
+      "Lip_depth": {
+        "parameter": "Lip",
+        "value": true
+      }
+    },
+    "parts": [
+      {
+        "id": "block",
+        "label": "Block (printed)",
+        "color": "#d06a1f",
+        "darkColor": "#f59a52"
+      },
+      {
+        "id": "sole",
+        "label": "Sole (printed)",
+        "color": "#3d5a80",
+        "darkColor": "#8fb3e0"
+      },
+      {
+        "id": "knob",
+        "label": "Knob (printed)",
+        "color": "#8a3f12",
+        "darkColor": "#d98a5c"
+      },
+      {
+        "id": "hardware",
+        "label": "Bolt, washer and nut",
+        "color": "#969ca4",
+        "darkColor": "#c3c9d1"
+      },
+      {
+        "id": "tool",
+        "label": "Tool in the slot",
+        "color": "#d6a830",
+        "darkColor": "#f0cf6a"
+      },
+      {
+        "id": "wheel",
+        "label": "Grinding wheel",
+        "color": "#bcbec2",
+        "darkColor": "#7d8187"
+      },
+      {
+        "id": "rest",
+        "label": "Tool rest",
+        "color": "#605c6e",
+        "darkColor": "#a39fb5"
+      }
+    ]
+  }
+}
