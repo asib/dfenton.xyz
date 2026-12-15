@@ -395,7 +395,7 @@ if (!is_undef($misc_drawing) && $misc_drawing) {
                 dim("Bar", [0, bar_top, 0], [0, bar_top, bar_len], "vertical", 1, 1),
                 dim("Clip room", [0, relief_front, 0], [0, bar_under, 0], "horizontal", -1, 1),
                 dim("Bar", [0, bar_under, 0], [0, bar_top, 0], "horizontal", -1, 2),
-                dim("Groove depth", [0, bore_r(o_z0), o_z1], [0, o_r, o_z1], "horizontal", 1, 1)
+                dim("Groove depth", [0, bore_r(o_z1), o_z1], [0, o_r, o_z1], "horizontal", 1, 1)
             ], section([r_b0 - 1.5, -1, bar_top + 1, relief_end + 1.5], ["top"])]
         ]],
         ["seal", "TPU seal", 1, [

@@ -281,7 +281,7 @@ test('the drawings have the assembly views, a cap sheet and a seal sheet', () =>
     Sleeve: [69.05], 'Sleeve inside': [64.25] });
   expectDimensions([cap.views[1]], { Crest: [1 + (4.6 - 3.55) / Math.tan(30 * Math.PI / 180)], Groove: [7.2], Lift: [4.6 - 3.55], Step: [2.52] });
   expectDimensions([cap.views[2]], { 'Groove start': [2.4], 'Seal groove': [3.2], Bar: [barbZ - 0.5, 3], 'Clip room': [barUnder - 32.5],
-    'Groove depth': [grooveBottom - (ridgidOd(2.4) + 0.3) / 2] });
+    'Groove depth': [grooveBottom - (ridgidOd(2.4 + 3.2) + 0.3) / 2] });
   expect(seal.views.map(v => [v.title, Boolean(v.section)])).toEqual([['A-A / Section through the axis', true], ['B / Profile', true]]);
   const tip = dewaltOd(4) / 2 - 0.4, front = ridgidOd(2.45) / 2 + 0.3;
   expectDimensions([seal.views[0]], { Outside: [2 * grooveBottom + 0.2], 'Front inside': [2 * front], 'Lip tip': [2 * tip], Height: [3.994] });
