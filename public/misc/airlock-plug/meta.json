@@ -1,0 +1,15 @@
+{
+  "type": "cad",
+  "title": "AirLock plug for a RIDGID hose's stock end",
+  "description": "A 3D-printed plug that screws into the stock end of a RIDGID 1-1/4 inch vacuum hose and gives it a male DeWalt AirLock port, so a DWV9000 connector can stay on the hose. It keeps the measured sizes of the AirLock port and of the hose's left-hand thread.",
+  "date": "2026-12-14",
+  "preview": "preview.webp",
+  "previewDark": "preview-dark.webp",
+  "model": "airlock-plug.stl",
+  "source": "airlock-plug.scad",
+  "notes": "A RIDGID 1-1/4 inch hose takes its stock end or a DeWalt DWV9000 AirLock connector on the same left-hand thread. Leave the DWV9000 on the hose and screw this plug into the stock end until the stock end stops on the flange; the stock end then clicks onto the DWV9000 like any AirLock tool. Push the DWV9000 onto the port and turn its collar to lock it into the groove. The collar turns on its own, so locking it doesn't loosen the threaded joints. The port follows a STEP model of a DeWalt AirLock port: of test spigots 42.5, 42.75 and 43 mm across, the DWV9000 fit best on 42.5 mm. The thread copies the hose's own. Its profile was measured from the bore of a 3D model of RIDGID's 1-1/4 inch camlock adapter ring, which screws onto the hose: left-hand, 5.461 mm pitch. Of test threads 0.25, 0.5 and 0.75 mm inside that profile, 0.75 mm screwed into the stock end best. The Dimensions panel lists the port's and the thread's sizes for the current settings. Print it as shown, AirLock tip on the bed, with no supports: no downward-facing surface is steeper than 40° from vertical. The defaults were printed in PETG with 4 walls and 30% infill.",
+  "customizer": {
+    "outputLabel": "Dimensions",
+    "drawings": true
+  }
+}

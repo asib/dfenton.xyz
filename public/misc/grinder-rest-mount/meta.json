@@ -1,0 +1,123 @@
+{
+  "type": "cad",
+  "title": "Sliding mount for a grinder tool rest",
+  "description": "A 3D-printed slide that lets a Veritas Grinder Tool Rest move toward and away from the wheel and lock with one knob. The sled seats on two bevels that centre the sled and take up side play. Set the travel, your rest's foot and your bolts, then download the parts to print.",
+  "date": "2026-12-15",
+  "preview": "preview.webp",
+  "previewDark": "preview-dark.webp",
+  "model": "grinder-rest-mount.stl",
+  "displayModel": "grinder-rest-mount-display.json",
+  "source": "grinder-rest-mount.scad",
+  "camera": [
+    1.5,
+    -1.7,
+    1.15
+  ],
+  "notes": "The Veritas rest normally bolts straight to the bench. This mount goes between the two, so the rest can slide toward and away from the wheel and lock with one knob. The sled rests only on two 45° bevels along the base's top edges. The lock pulls the sled down onto both bevels at once, which centres the sled and takes out the side play that a plain sliding fit has when a printer isn't dimensionally exact. A printing error changes only how high the sled rides. The shoe rides in a channel under the base, holds the lock bolt's hex head so the bolt can't turn, and spreads the bolt's pull over the channel's lips. The base bolts through the bench. Drill the bench holes 10 mm for the M6 bolts: the slack lets you square the base to the wheel before tightening, and the printed pads cover the holes underneath. The bevels can't take up play between the rest and the sled: the rest's slots are made for 1/4 inch bolts, so the foot can turn slightly on the M6 studs. Pull the rest toward you while tightening the nuts, so both studs bear on the same side of their slots. The defaults fit one tool rest, whose foot was measured, and one box of M6 bolts, whose heads are 9.46 mm across the flats and not the standard 10 mm. Measure your own bolt heads, nut and foot, and the bench space in front of your grinder, before printing. The build notes list the hardware, the bench holes and the thickest bench the bolts suit. Choose each single-part view before downloading an STL to print: one base, sled, knob and shoe, and four pads. Each part is already turned the way it prints, with no supports. Four walls and 15% infill are enough if the plastic round the bolts and along the slot is solid. The bolts, the bench and the rest's foot are reference geometry. Unplug the grinder before moving or measuring anything near the wheel.",
+  "attribution": {
+    "text": "Made to fit the Veritas Grinder Tool Rest (05M23.01). The bolt spacing comes from its instructions. This mount isn't a Veritas or Lee Valley product.",
+    "url": "https://www.leevalley.com/en-us/shop/tools/sharpening/jigs-mounts-and-rests/32973-veritas-grinder-tool-rest"
+  },
+  "customizer": {
+    "outputLabel": "Build notes",
+    "drawings": true,
+    "conditions": {
+      "Explode": {
+        "parameter": "View",
+        "value": "assembly"
+      },
+      "Sled_position": {
+        "parameter": "View",
+        "value": "assembly"
+      },
+      "Bench_bolt_length": {
+        "parameter": "Bench_fixing",
+        "value": "bolts",
+        "hide": true
+      },
+      "Pad_diameter": {
+        "parameter": "Bench_fixing",
+        "value": "bolts",
+        "hide": true
+      },
+      "Pad_thickness": {
+        "parameter": "Bench_fixing",
+        "value": "bolts",
+        "hide": true
+      },
+      "Screw_hole": {
+        "parameter": "Bench_fixing",
+        "value": "screws",
+        "hide": true
+      },
+      "Screw_seat": {
+        "parameter": "Bench_fixing",
+        "value": "screws",
+        "hide": true
+      },
+      "Screw_floor": {
+        "parameter": "Bench_fixing",
+        "value": "screws",
+        "hide": true
+      }
+    },
+    "optionConditions": {
+      "View": {
+        "pad": {
+          "parameter": "Bench_fixing",
+          "value": "bolts"
+        }
+      }
+    },
+    "parts": [
+      {
+        "id": "sled",
+        "label": "Sled (printed)",
+        "color": "#d06a1f",
+        "darkColor": "#f59a52"
+      },
+      {
+        "id": "base",
+        "label": "Base (printed)",
+        "color": "#3d5a80",
+        "darkColor": "#8fb3e0"
+      },
+      {
+        "id": "knob",
+        "label": "Knob (printed)",
+        "color": "#8a3f12",
+        "darkColor": "#d98a5c"
+      },
+      {
+        "id": "shoe",
+        "label": "Shoe (printed)",
+        "color": "#d6a830",
+        "darkColor": "#f0cf6a"
+      },
+      {
+        "id": "pad",
+        "label": "Pads (printed, four)",
+        "color": "#2a8c7e",
+        "darkColor": "#62c9b9"
+      },
+      {
+        "id": "hardware",
+        "label": "M6 bolts, nuts and washers",
+        "color": "#969ca4",
+        "darkColor": "#c3c9d1"
+      },
+      {
+        "id": "foot",
+        "label": "Foot of the tool rest",
+        "color": "#605c6e",
+        "darkColor": "#a39fb5"
+      },
+      {
+        "id": "bench",
+        "label": "Bench",
+        "color": "#cdb894",
+        "darkColor": "#8a7a5e"
+      }
+    ]
+  }
+}
