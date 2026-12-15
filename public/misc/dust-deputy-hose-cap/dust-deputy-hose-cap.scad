@@ -42,7 +42,7 @@
 // textured PEI plate.
 
 /* [View] */
-// The cap with its seal in place, or one part on its own as printed, to download and print.
+// The cap with the seal in place, or either part alone as printed, to download and print.
 View = "assembly"; // [assembly:Cap with its seal, cap:Cap only (print in PETG), seal:Seal only (print in TPU)]
 // How far the seal comes out of the front of its groove, in percent. Zero is in place.
 Explode = 0; // [0:1:100]

@@ -57,8 +57,8 @@ const closed = tris => {
   });
 };
 // Volume in cm³, and the steepest downward-facing face, in degrees from vertical, off the bed. The
-// bed takes faces within 1e-6 mm of it: the DeWalt bar's lead-in, cut by a rotated prism, leaves its
-// front face a rounding error off z = 0.
+// bed takes faces within 1e-6 mm of z = 0: cutting the DeWalt bar's lead-in with a rotated prism leaves
+// the bar's front face a rounding error off z = 0.
 const onBed = p => Math.abs(p[2]) < 1e-6;
 const solidity = tris => {
   let volume = 0, steepest = 0;
@@ -129,7 +129,7 @@ test('the bore fits the RIDGID end with 0.3 mm to spare, and the sleeve the 64 m
   });
 });
 
-test('the RIDGID hook climbs a crest it can clear with the lever pressed, then drops into the groove behind it', () => {
+test('the RIDGID hook climbs a crest that the pressed lever clears, then drops into the groove behind the crest', () => {
   compile({ View: 'cap' }, result => {
     const tris = triangles(result.positions);
     const crest = radiiAt(tris, hookZ - 1.2)[0];   // the catch's edge, 1.2 mm in front of the hook
@@ -145,7 +145,7 @@ test('the RIDGID hook climbs a crest it can clear with the lever pressed, then d
   });
 });
 
-test('the DeWalt clip passes under the loop\'s bar and its barb rises behind it', () => {
+test('the DeWalt clip passes under the loop\'s bar and the clip\'s barb rises behind the bar', () => {
   compile({ View: 'cap' }, result => {
     const points = triangles(result.positions).flat();
     // The bar, below the legs' tops and past the lowered surface's edges on the legs' inner faces:
