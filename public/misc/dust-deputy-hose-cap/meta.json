@@ -1,0 +1,24 @@
+{
+  "type": "cad",
+  "title": "Dust Deputy hose cap for a DeWalt or a RIDGID hose",
+  "description": "A 3D-printed cap for the inlet of an Oneida Dust Deputy 2.5 cyclone that locks onto either a DeWalt StealthSonic hose or a RIDGID 1-1/4 inch hose, with a printed TPU lip seal that seals both. It keeps the measured sizes of both hose ends.",
+  "date": "2026-12-15",
+  "preview": "preview.webp",
+  "previewDark": "preview-dark.webp",
+  "model": "dust-deputy-hose-cap.stl",
+  "displayModel": "dust-deputy-hose-cap-display.json",
+  "source": "dust-deputy-hose-cap.scad",
+  "camera": [1.35, 1.8, -0.6],
+  "notes": "One printed cap on the inlet of an Oneida Dust Deputy 2.5 Deluxe cyclone that two vacuum hoses lock onto: the DeWalt StealthSonic hose and the RIDGID VT2534 1-1/4 inch car-kit hose. The back of the cap is a slotted sleeve over the Dust Deputy's inlet tube, which has no lip; a hose clamp in the seat round it squeezes the sleeve's fingers onto the tube. The bore is sized for the RIDGID end, the wider of the two. A TPU lip seal in a groove near the front grips the narrower DeWalt end and seals both; the groove also takes an AS568-140 O-ring. The DeWalt end's clip slides under the bar of the loop on one side, and its barb springs up behind the bar. The RIDGID end's lever hook rides up a ramp, climbs a crest at the overhanging edge of a groove that runs all the way round, and snaps into the groove, so the lever can go anywhere but under the loop. Press the clip or the lever to take either hose out. The hose ends were measured with calipers, and the Dimensions panel lists them with the cap's sizes for the current settings. Fit tests settled the rest: of three RIDGID catches side by side, the one whose crest stands 4.6 mm above the hose, with 1.2 mm of room past its edge, clicked most firmly. Choose Cap only or Seal only before downloading an STL to print. Both print as shown, front face on the bed, with no supports: no downward-facing surface is steeper than 40° from vertical. The defaults were printed on a Bambu Lab A1: the cap in PETG with 4 walls and 30% infill, the seal in Overture 95A TPU at 225 °C, both on a textured PEI plate.",
+  "customizer": {
+    "outputLabel": "Dimensions",
+    "drawings": true,
+    "conditions": {
+      "Explode": { "parameter": "View", "value": "assembly" }
+    },
+    "parts": [
+      { "id": "cap", "label": "Cap (PETG)", "color": "#1d9e75", "darkColor": "#4cc79f" },
+      { "id": "seal", "label": "Seal (TPU)", "color": "#534ab7", "darkColor": "#a39cf0" }
+    ]
+  }
+}
