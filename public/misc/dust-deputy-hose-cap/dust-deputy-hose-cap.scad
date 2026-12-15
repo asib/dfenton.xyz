@@ -399,7 +399,7 @@ if (!is_undef($misc_drawing) && $misc_drawing) {
             ], section([r_b0 - 1.5, -1, bar_top + 1, relief_end + 1.5], ["top"])]
         ]],
         ["seal", "TPU seal", 1, [
-            "Print front face down in TPU without supports; the defaults were Overture 95A at 225 C.",
+            "Print front face down in TPU without supports; the defaults were Overture 95A at 225 °C.",
             str("The lip slants ", Lip_angle, " degrees from the axis, towards the cyclone, and is ", seal_lip_t, " mm thick."),
             "Fit it with its flat face towards the cap's front face."
         ], SEAL, [
