@@ -86,9 +86,10 @@ test.each([['assembly', ['cap', 'seal']], ['cap', ['cap']], ['seal', ['seal']]])
   compile({ View }, result => expect(colorsOf(result).sort()).toEqual(parts));
 });
 
-// The printed files held these volumes: 23.599 and 0.982 cm³.
+// The printed files held 23.599 and 0.982 cm³; this cap leaves out two stubs of the DeWalt loop's legs,
+// 0.021 cm³ in all, that stood inside the sleeve's bore.
 test.each([
-  ['cap', [-34.525, -34.525, 0], [34.525, barUnder + 3, 47], 23.599],
+  ['cap', [-34.525, -34.525, 0], [34.525, barUnder + 3, 47], 23.578],
   ['seal', [-(grooveBottom + 0.1), -(grooveBottom + 0.1), 0], [grooveBottom + 0.1, grooveBottom + 0.1, 3.994], 0.982],
 ])('the %s prints front face down as one closed solid with no overhang past 40 degrees', (View, min, max, volume) => {
   compile({ View }, result => {
@@ -123,6 +124,8 @@ test('the bore fits the RIDGID end with 0.3 mm to spare, and the sleeve the 64 m
     expect(at(47)).toEqual([34.525, 32.925]);      // the sleeve's end, with its 0.8 mm lead-in
     expect(at(47 - 1.5 - 0.5 - 14.5)).toEqual([34.525, 34.025]);  // the clamp seat, 0.5 mm deep
     expect(at(2.4)[0]).toBeCloseTo(grooveBottom, 4);  // the seal groove
+    // Nothing stands in the sleeve's bore, the DeWalt loop's legs included, so the inlet's rim reaches the step.
+    expect(tris.flat().filter(p => p[2] > 25 + 1e-4 && radius(p) < 32)).toEqual([]);
   });
 });
 

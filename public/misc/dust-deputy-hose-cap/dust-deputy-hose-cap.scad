@@ -124,7 +124,7 @@ clamp_lip = 1.5;        // lip behind the clamp seat, at the open end
 // DeWalt loop
 dw_side_clear = 0.75;   // each side of the clip, inside the loop
 dw_leg_t = 3.0;
-dw_leg_y0 = 28.3;       // legs start here: clear of the bore, low enough to merge into the groove floor
+dw_leg_y0 = 28.3;       // legs start here: clear of the hose's bore, low enough to merge into the groove floor
 dw_bar_t = 3.0;
 dw_bar_clear = 0.4;     // between the clip's top and the bar's underside
 dw_bar_play = 0.5;      // axial play between the bar and the barb
@@ -304,6 +304,8 @@ module cap() {
             [bar_under, dw_bar_chamfer / t], [bar_under - 1, dw_bar_chamfer / t]]);
         seal_groove();
         slots();
+        // The legs reach 2 mm behind the inlet's rim, into the groove's back wall; keep them out of the sleeve.
+        translate([0, 0, T]) cylinder(r = r_si, h = Sleeve_length + 1);
     }
 }
 
