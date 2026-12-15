@@ -34,7 +34,7 @@ const ridgidOd = z => 57.37 + (58.37 - 57.37) * (34.1 - z) / 33;      // its sto
 const dewaltOd = z => 56.67 + (58.18 - 56.67) * (26.5 - z) / 48;      // its stop, the peg, at the front face
 const hookZ = 34.1 - 18.8;                                             // the hook's back face
 const hoseUnderHook = ridgidOd(hookZ) / 2;
-const hookAtRest = hoseUnderHook + 2.78, hookPressed = hoseUnderHook + 4.76;
+const hookAtRest = hoseUnderHook + 2.78;  // 4.76 mm with the lever pressed
 const barbZ = 26.5 - 21.98;
 const barUnder = dewaltOd(barbZ) / 2 + 6.35 + 2.66 + 0.4;             // gap under the clip, the clip, clearance
 const grooveBottom = dewaltOd(2.4 + 1.6) / 2 + 2.62 - 0.27;            // an O-ring's cord, less the DeWalt end's squeeze
@@ -133,9 +133,8 @@ test('the RIDGID hook climbs a crest it can clear with the lever pressed, then d
   compile({ View: 'cap' }, result => {
     const tris = triangles(result.positions);
     const crest = radiiAt(tris, hookZ - 1.2)[0];   // the catch's edge, 1.2 mm in front of the hook
+    // 4.6 mm above the hose: over the hook at rest (2.78 mm), under the hook pressed (4.76 mm).
     expect(crest).toBeCloseTo(hoseUnderHook + 4.6, 4);
-    expect(crest).toBeGreaterThan(hookAtRest);
-    expect(crest).toBeLessThan(hookPressed);
     // The groove floor is 0.7 mm under the hook at rest, from under the edge to 1 mm past the 5 mm tooth.
     const floor = tris.flat().filter(p => p[1] < -1 && p[2] > hookZ - 1.2 + 1e-3 && p[2] < hookZ + 6 + 1e-4).map(radius);
     expect(Math.max(...floor)).toBeCloseTo(hookAtRest - 0.7, 4);
