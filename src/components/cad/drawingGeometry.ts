@@ -18,15 +18,17 @@ const at = (values: Float32Array, offset: number): Point => [values[offset], val
 const creaseDot = Math.cos(25 * Math.PI / 180);
 const coplanarDot = 1 - 1e-7;
 
-// Points closer than this are one point when finding edges. A drawing can't
-// show anything smaller, and solids that overlap can leave steps about that
-// size: a straight length of channel run 0.1 mm into a faceted bend stands
-// about 0.01 mm proud of the bend's facets, and each side of the step would
-// otherwise be drawn as a crease.
+// When finding edges, a point closer than this to one already found counts
+// as that point. A drawing can't show anything smaller, and solids that
+// overlap can leave steps about that size: a straight length of channel run
+// 0.1 mm into a faceted bend stands about 0.01 mm proud of the bend's facets,
+// and each side of the step would otherwise be drawn as a crease.
 const weld = 0.02;
 
-// Numbers the distinct points of one part, giving points within the weld
-// distance of an earlier point that point's number.
+// Numbers the points of one part. A point within the weld distance of a
+// point numbered before it as new takes that point's number, so points in a
+// chain less than the weld apart can still get different numbers, depending
+// on the order they come in.
 function welder() {
   const exact = new Map<string, number>(), cells = new Map<number, number[]>(), points: Point[] = [];
   const cell = (x: number, y: number, z: number) => (x * 73856093) ^ (y * 19349663) ^ (z * 83492791);
