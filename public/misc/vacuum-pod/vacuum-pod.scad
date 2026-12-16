@@ -14,9 +14,10 @@
 // little to coat and the work is supported all over. A hole on the front of
 // the hole's zone's channel joins it to a duct that runs across the pod from
 // a 1/4" NPT fitting threaded into the back face: a push-to-connect fitting,
-// or a quick-connect insert so the pod unplugs from its hose. In the front
-// row the hole runs on through to the bottom face's channel; elsewhere a
-// second hole drops to that channel from the duct, just in front of the port.
+// or a quick-connect insert so the pod unplugs from its hose. Where the hole
+// is over the straight front of the bottom face's channel, in the front row,
+// it runs on through to that channel; elsewhere a second hole drops to that
+// channel from the duct, just in front of the port.
 //
 // Set the pod on the surface, lay the work on it and switch the vacuum on: the
 // bottom seal pulls the pod down onto the surface and the top seal pulls the
@@ -119,7 +120,7 @@ Channel_land = 3; // [1:0.5:15]
 Hole_diameter = 6; // [2:0.1:15]
 // The zone with the hole, counted from the left (-X). 0 is the middle one, or the one left of the middle for an even count. The top face's cord must go round it.
 Hole_zone_x = 0; // [0:1:10]
-// The zone with the hole, counted from the front (-Y). 0 is the middle one, or the one in front of the middle for an even count. In the front row, the hole runs straight through to the bottom face's channel; elsewhere a second hole drops from the duct to the back of that channel.
+// The zone with the hole, counted from the front (-Y). 0 is the middle one, or the one in front of the middle for an even count. Where it's over the straight front of the bottom face's channel, in the front row, the hole runs straight through to that channel; elsewhere a second hole drops from the duct to the back of that channel.
 Hole_zone_y = 1; // [0:1:10]
 // Diameter of the duct across the pod from the port to the hole.
 Duct_diameter = 6; // [3:0.1:12]
