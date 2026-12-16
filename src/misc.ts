@@ -14,6 +14,8 @@ export interface PartColor { id: string; label: string; color: string; darkColor
 export type ParameterCondition = { parameter: string; hide?: boolean } &
   ({ value: string | number | boolean; values?: never } | { values: (string | number | boolean)[]; value?: never });
 
+export interface PrintProject { file: string; label: string }
+
 export interface CadEntry extends EntryBase {
   type: 'cad';
   model: string;
@@ -23,6 +25,8 @@ export interface CadEntry extends EntryBase {
   // A FeatureScript design's default STEP, offered until an edit builds another.
   step?: string;
   sourceUrl?: string;
+  // Slicer projects for the default model, offered beside its downloads.
+  printProjects?: PrintProject[];
   notes?: string;
   // Direction from the model's center to the default camera; Z is up.
   camera?: [number, number, number];
@@ -48,6 +52,13 @@ export interface ViewerEntry extends EntryBase {
 type MiscEntry = DiagramEntry | CadEntry | ViewerEntry;
 
 const previewFilename = /^[a-z0-9][a-z0-9-]*\.(svg|png|webp|jpe?g)$/;
+
+function validPrintProjects(value: unknown): boolean {
+  return Array.isArray(value) && value.length > 0 && value.every((project: unknown) =>
+    typeof project === 'object' && project !== null &&
+    'file' in project && typeof project.file === 'string' && /^[a-z0-9][a-z0-9-]*\.3mf$/.test(project.file) &&
+    'label' in project && typeof project.label === 'string' && !!project.label.trim());
+}
 
 function validCustomizer(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) return false;
@@ -108,6 +119,7 @@ export const miscEntries = Object.entries(metadata).map(([path, entry]) => {
     (entry.source !== undefined && (typeof entry.source !== 'string' || !/^[a-z0-9][a-z0-9-]*\.(scad|fs)$/.test(entry.source))) ||
     (entry.step !== undefined && (typeof entry.step !== 'string' || !/^[a-z0-9][a-z0-9-]*\.step$/.test(entry.step) || !entry.source?.endsWith('.fs'))) ||
     (entry.sourceUrl !== undefined && (typeof entry.sourceUrl !== 'string' || !entry.sourceUrl.startsWith('https://'))) ||
+    (entry.printProjects !== undefined && !validPrintProjects(entry.printProjects)) ||
     (entry.notes !== undefined && typeof entry.notes !== 'string') ||
     (entry.camera !== undefined && (!Array.isArray(entry.camera) || (entry.camera as unknown[]).length !== 3 ||
       !entry.camera.every(Number.isFinite) || entry.camera.every(n => n === 0))) ||

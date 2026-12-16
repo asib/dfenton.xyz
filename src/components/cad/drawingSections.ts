@@ -19,7 +19,7 @@ function simplify(points: Point2[]) {
   }
 }
 
-function joinSegments(segments: [Point2, Point2][], tolerance = 0.0001): Point2[][] {
+function joinSegments(segments: [Point2, Point2][], tolerance = 0.0001, gapTolerance = 0.01): Point2[][] {
   const vertices = new Map<string, Point2>(), neighbors = new Map<string, Set<string>>();
   // Intersections of Float32 triangles can land on opposite sides of a
   // decimal rounding boundary. Weld by distance, not by a rounded string.
@@ -37,8 +37,26 @@ function joinSegments(segments: [Point2, Point2][], tolerance = 0.0001): Point2[
     if (!neighbors.has(bk)) neighbors.set(bk, new Set());
     neighbors.get(ak)?.add(bk); neighbors.get(bk)?.add(ak);
   }
+  // A mesh with T-junctions, such as a colored preview group, can leave a
+  // hairline gap wider than the weld between the ends of two pieces of a
+  // contour. Join each open end to the nearest other open end within
+  // gapTolerance, far below anything a drawing shows.
+  const openEnds = () => [...neighbors].filter(([, edges]) => edges.size === 1).map(([id]) => id);
+  for (const id of openEnds()) {
+    const edges = neighbors.get(id), p = vertices.get(id);
+    if (edges?.size !== 1 || !p) continue;
+    let nearest: string | undefined, nearestDistance = gapTolerance;
+    for (const other of openEnds()) {
+      const q = vertices.get(other);
+      if (other === id || edges.has(other) || !q) continue;
+      if (distance(p, q) < nearestDistance) { nearest = other; nearestDistance = distance(p, q); }
+    }
+    if (nearest !== undefined) { edges.add(nearest); neighbors.get(nearest)?.add(id); }
+  }
   if ([...neighbors.values()].some(edges => edges.size !== 2)) throw new Error('A drawing section did not form closed contours.');
-  const remaining = new Set(vertices.keys()), loops: Point2[][] = [];
+  // Walk only the points on some segment: a segment shorter than the weld
+  // leaves its first point with no neighbors, and nothing to draw.
+  const remaining = new Set(neighbors.keys()), loops: Point2[][] = [];
   while (remaining.size) {
     const start = remaining.values().next().value;
     if (start === undefined) break;
