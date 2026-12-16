@@ -248,7 +248,7 @@ test('the drawings dimension the assembly, the slide and every printed part', ()
   expect(pad).toEqual([{ 'Diameter h': 32, 'Hole h': 6.5 }, { 'Thickness v': 3 }]);
 });
 
-test('the drawings use the printed parts\' facets whatever the View, though the assembly view has fewer', () => {
+test('the drawings don\'t depend on the View, though the assembly view has fewer facets', () => {
   expect(drawing({ View: 'assembly' })).toEqual(drawing({ View: 'base' }));
 });
 
