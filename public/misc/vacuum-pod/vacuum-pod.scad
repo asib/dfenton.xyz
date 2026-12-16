@@ -126,8 +126,8 @@ Hole_zone_y = 1; // [0:1:10]
 Duct_diameter = 6; // [3:0.1:12]
 // Port diameter at the face, for a 1/4" NPT male thread to cut its own thread into, or for a 1/4" NPT tap. It narrows by 1/16 of its depth, as the thread does.
 Port_hole = 11.6; // [8:0.05:16]
-// Port depth into the pod. Longer than the fitting's thread, so it doesn't bottom out.
-Port_depth = 14; // [6:0.5:30]
+// Port depth into the pod. At least 1 mm longer than the fitting's 9 mm of thread, so it doesn't bottom out.
+Port_depth = 14; // [10:0.5:30]
 // Fitting hex across flats, for the assembly. An estimate: measure yours.
 Fitting_hex = 14.3; // [8:0.1:30]
 // How far the fitting stands out from the pod, without its tube, for the assembly. An estimate: measure yours.
@@ -348,6 +348,9 @@ assert(Hole_zone_x <= Zones_x, "The hole's zone must be one of the zones along X
 assert(Hole_zone_y <= Zones_y, "The hole's zone must be one of the zones along Y.");
 assert(Cord_zones_x <= Zones_x, "The top cord can't go round more zones along X than there are.");
 assert(Cord_zones_y <= Zones_y, "The top cord can't go round more zones along Y than there are.");
+assert(Port_depth >= npt_length - fitting_standoff + 1,
+    str("The port must run at least 1 mm past the fitting's thread, which reaches ", npt_length - fitting_standoff,
+        " mm in, or the fitting bottoms out. Make it at least ", npt_length - fitting_standoff + 1, " mm deep."));
 assert(port_z - npt_major / 2 - bottom_cut >= min_cover - eps,
     str("The pod is too thin for the port to run in between its two faces' grooves and channels. Make it at least ", r1(min_thickness),
         " mm thick, or the grooves shallower or the channels narrower."));

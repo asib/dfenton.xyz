@@ -190,6 +190,7 @@ test.each([
   [{ Hole_zone_y: 3 }, "The hole's zone must be one of the zones along Y."],
   [{ Cord_zones_x: 2 }, "The top cord can't go round more zones along X than there are."],
   [{ Cord_zones_y: 3 }, "The top cord can't go round more zones along Y than there are."],
+  [{ Port_depth: 9.5 }, "The port must run at least 1 mm past the fitting's thread, which reaches 9 mm in"],
   [{ Pod_thickness: 20 }, 'The pod is too thin for the port to run in between its two faces'],
   [{ Hole_diameter: 15 }, 'The hole must stay 1 mm clear of the grooves.'],
   [{ View: 'platform', Stop_height: 3 }, 'The stops must stand at least 1 mm taller than the bottom cord stands proud'],
