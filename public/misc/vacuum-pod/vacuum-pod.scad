@@ -447,7 +447,8 @@ if (platform_view) {
             str("Dog ", i + 1, "'s knob would hit the pod or a stop",
                 dog_slot(i) > 0 ? " at the inner end of its slot" : "", ". Make the pod smaller or the stops thinner, or increase the hole pitches between the dogs",
                 dog_slot(i) > 0 ? ", or shorten the slot." : "."));
-        assert(knob_top + Knob_clearance <= platform_pod_z + port_z - hex_corner_r || knob_fitting_gap(i) >= Knob_clearance,
+        // The vacuum pulls the pod, and the fitting with it, down onto the bed.
+        assert(knob_top + Knob_clearance <= Platform_thickness + port_z - hex_corner_r || knob_fitting_gap(i) >= Knob_clearance,
             str("Dog ", i + 1, "'s knob would hit the fitting. Change the hole pitches between the dogs."));
     }
 }

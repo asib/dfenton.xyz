@@ -193,6 +193,8 @@ test.each([
   [{ Hole_diameter: 15 }, 'The hole must stay 1 mm clear of the grooves.'],
   [{ View: 'platform', Stop_height: 3 }, 'The stops must stand at least 1 mm taller than the bottom cord stands proud'],
   [{ View: 'platform', Pitches_x: 0 }, 'The dogs need at least one hole pitch between them.'],
+  // A short knob under the fitting clears it only until the vacuum pulls the pod down.
+  [{ View: 'platform', Pod_width: 50, Zones_y: 1, Pitches_x: 0, Pitches_y: 1, Knob_diameter: 40, Knob_height: 7 }, "Dog 2's knob would hit the fitting."],
 ])('rejects %j', (changes, message) => {
   compile(changes, result => {
     expect(result.ok).toBe(false);
