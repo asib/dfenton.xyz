@@ -24,8 +24,6 @@
     "drawings": true,
     "conditions": {
       "Explode": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
-      "Cord_zones_x": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
-      "Cord_zones_y": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
       "Work_length": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
       "Work_width": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
       "Work_thickness": { "parameter": "View", "values": ["assembly", "platform_assembly"] },
