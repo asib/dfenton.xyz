@@ -332,6 +332,9 @@ assert(Groove_width <= Cord_diameter, "The grooves must be no wider than the cor
 assert(Groove_depth >= Cord_diameter / 2, "The grooves must be at least half the cord's diameter deep to hold it.");
 assert(cord_proud >= 0.5, "The cord must stand at least 0.5 mm proud of each face to seal. Make the grooves shallower.");
 assert(Groove_width / 2 < Seal_bend_radius, "The grooves' inner edges need a corner radius: raise the seal bend radius above half the groove width.");
+assert(Seal_bend_radius <= min(seal_l, seal_w) / 2,
+    str("The seal bend radius can be no more than half the seal's shorter side, ", r1(min(seal_l, seal_w) / 2),
+        " mm, or the grooves run out through the pod's walls. Make the radius smaller or the pod bigger."));
 assert(Zones_x == 1 || zone_l >= 2 * Seal_bend_radius + 1,
     "The zones are too narrow along X for the grooves between them to bend into each zone. Make the pod longer, the seal bend radius smaller or the zones along X fewer.");
 assert(Zones_y == 1 || zone_w >= 2 * Seal_bend_radius + 1,

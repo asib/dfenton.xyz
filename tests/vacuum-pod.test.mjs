@@ -182,6 +182,7 @@ test.each([
   [{ Groove_width: 7 }, "The grooves must be no wider than the cord, or the cord won't grip them."],
   [{ Groove_depth: 3 }, "The grooves must be at least half the cord's diameter deep to hold it."],
   [{ Groove_depth: 6 }, 'The cord must stand at least 0.5 mm proud of each face to seal.'],
+  [{ Pod_length: 200, Pod_width: 60, Zones_y: 1, Seal_bend_radius: 40 }, "The seal bend radius can be no more than half the seal's shorter side, 23 mm"],
   [{ Pod_width: 50 }, 'The zones are too narrow along Y for the grooves between them to bend into each zone.'],
   [{ Zones_x: 3 }, 'The zones are too narrow along X for the grooves between them to bend into each zone.'],
   [{ Pod_width: 70 }, "There's no room for a channel inside the grooves round each zone."],
