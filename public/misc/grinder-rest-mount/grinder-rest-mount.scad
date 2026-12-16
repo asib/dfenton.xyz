@@ -124,9 +124,10 @@ Stud_length = 30; // [20:5:60]
 
 /* [Hidden] */
 
-// The site's drawing pass draws every facet of a curve, so it uses fewer.
+// The assembly view uses fewer facets than the printed parts. The drawings
+// use the printed parts' facets, whatever the View.
 drawing = !is_undef($misc_drawing) && $misc_drawing;
-$fn = drawing ? 24 : View == "assembly" ? 36 : 72;
+$fn = View == "assembly" && !drawing ? 36 : 72;
 eps = 0.01;
 
 bolt_d = 6;
@@ -137,8 +138,8 @@ fixing_side = 12;
 // One layer left across each bench bolt's hole, so the pocket's floor prints
 // as a bridge. Push the bolt through the skin the first time.
 skin = 0.28;
-hardware_fn = drawing ? 8 : 24;
-knob_steps = drawing ? 2 : 6;  // along each arc of the knob's outline
+hardware_fn = 24;
+knob_steps = 6;  // along each arc of the knob's outline
 // Space round the shoe in its channel, and between the shoe and the bench.
 shoe_gap = 0.4;
 bolts = Bench_fixing == "bolts";

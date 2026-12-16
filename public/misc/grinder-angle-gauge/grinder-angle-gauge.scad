@@ -95,11 +95,10 @@ Knob_lobes = 6; // [3:1:7]
 
 /* [Hidden] */
 
-// The site's drawing pass draws every facet of a curve, so it uses fewer.
 drawing = !is_undef($misc_drawing) && $misc_drawing;
-$fn = drawing ? 24 : 48;
-hardware_fn = drawing ? 8 : 24;
-knob_steps = drawing ? 2 : 6;  // along each arc of the knob's outline
+$fn = 48;
+hardware_fn = 24;
+knob_steps = 6;  // along each arc of the knob's outline
 
 step_h = 3;          // height of the heel's underside above the rest
 pad_deg = 4;         // arc of each pad

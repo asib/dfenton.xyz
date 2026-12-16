@@ -347,14 +347,13 @@ SEAL = [83, 74, 183] / 255;  // #534ab7
 
 // ---------------------------------------------------------------------------
 // Dimensioned drawings, for the site's private $misc_drawing pass. This pass
-// draws the cap and the seal in place, whatever the View, at 24 facets round
-// rather than 180: the views draw every facet's edge, and 180 would turn
-// each curved face into a smear of lines.
+// draws the cap and the seal in place, whatever the View.
 FRONT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // from -Y, the DeWalt loop behind
 TOP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];     // looking down on the sleeve's end
 RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // from +X, the loop on the right
 // The sections cut this far off the axis, so the plane misses the facets'
-// shared edges, which lie on it at 90 and 270 degrees round.
+// shared edges, which lie on it at 90 and 270 degrees round for the cap's
+// sections, from the right, and at 0 and 180 for the seal's, from the front.
 CUT = 0.05;
 
 // Witnesses as [whole mm, millionths], so they survive echo's six significant digits.
@@ -436,8 +435,8 @@ if (!is_undef($misc_drawing) && $misc_drawing) {
             dim("Loop", [0, bar_top, 0], [0, bar_top, T + 2], "vertical", 1, 2)
         ]]
     ]]);
-    color(CAP) cap($fn = 24);
-    color(SEAL) seal($fn = 24);
+    color(CAP) cap();
+    color(SEAL) seal();
 } else if (View == "cap") color(CAP) cap();
 else if (View == "seal") color(SEAL) translate([0, 0, -seal_z]) seal();
 else {
