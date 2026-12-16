@@ -177,7 +177,10 @@ export function projectDrawing(mesh: DrawingMesh, view: DrawingView): ProjectedV
   // big face, such as a part's far side seen end on, is usually hidden whole
   // by a few of them, and then it draws nothing, so it needn't meet the rest.
   const area = projected.map(([p, q, r]) => Math.abs(cross2(p, q, r)));
-  const largest = Math.max(0, ...area);
+  // A loop, not Math.max(...area): a large mesh's areas, one argument each,
+  // overflow the stack.
+  let largest = 0;
+  for (const value of area) if (value > largest) largest = value;
   const grid: number[][] = Array.from({ length: cells * cells }, () => []);
   const large: number[][] = Array.from({ length: cells * cells }, () => []);
   projected.forEach(([p, q, r], index) => {
