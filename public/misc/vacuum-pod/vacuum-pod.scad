@@ -443,21 +443,20 @@ function knob_fitting_gap(i) = min([for (t = [-1:0.5:1])
     box_gap(slot_end(i, t), -hex_corner_r, hex_corner_r, Pod_width / 2, fitting_reach)]) - knob_r;
 platform_pod_z = Platform_thickness + cord_proud + 0.1;
 
-if (platform_view) {
-    assert(Pitches_x + Pitches_y >= 1, "The dogs need at least one hole pitch between them.");
-    assert(Stop_height >= cord_proud + 1,
-        str("The stops must stand at least 1 mm taller than the bottom cord stands proud, ", r2(cord_proud), " mm, to hold the pod before the vacuum pulls it down."));
-    assert(Pod_length / 2 - corner_r >= hex_corner_r + 1, "The back stops would touch the fitting. Make the pod longer, or the seal bend radius smaller.");
-    assert(knob_top + 1 <= Platform_thickness + Pod_thickness, "The dog knobs must sit below the pod's top face, so that work can overhang them.");
-    for (i = [0:1]) {
-        assert(knob_gap(i) >= Knob_clearance,
-            str("Dog ", i + 1, "'s knob would hit the pod or a stop",
-                dog_slot(i) > 0 ? " at the inner end of its slot" : "", ". Make the pod smaller or the stops thinner, or increase the hole pitches between the dogs",
-                dog_slot(i) > 0 ? ", or shorten the slot." : "."));
-        // The vacuum pulls the pod, and the fitting with it, down onto the bed.
-        assert(knob_top + Knob_clearance <= Platform_thickness + port_z - hex_corner_r || knob_fitting_gap(i) >= Knob_clearance,
-            str("Dog ", i + 1, "'s knob would hit the fitting. Change the hole pitches between the dogs."));
-    }
+// The platform's checks run in every view, as the drawings always show it.
+assert(Pitches_x + Pitches_y >= 1, "The dogs need at least one hole pitch between them.");
+assert(Stop_height >= cord_proud + 1,
+    str("The stops must stand at least 1 mm taller than the bottom cord stands proud, ", r2(cord_proud), " mm, to hold the pod before the vacuum pulls it down."));
+assert(Pod_length / 2 - corner_r >= hex_corner_r + 1, "The back stops would touch the fitting. Make the pod longer, or the seal bend radius smaller.");
+assert(knob_top + 1 <= Platform_thickness + Pod_thickness, "The dog knobs must sit below the pod's top face, so that work can overhang them.");
+for (i = [0:1]) {
+    assert(knob_gap(i) >= Knob_clearance,
+        str("Dog ", i + 1, "'s knob would hit the pod or a stop",
+            dog_slot(i) > 0 ? " at the inner end of its slot" : "", ". Make the pod smaller or the stops thinner, or increase the hole pitches between the dogs",
+            dog_slot(i) > 0 ? ", or shorten the slot." : "."));
+    // The vacuum pulls the pod, and the fitting with it, down onto the bed.
+    assert(knob_top + Knob_clearance <= Platform_thickness + port_z - hex_corner_r || knob_fitting_gap(i) >= Knob_clearance,
+        str("Dog ", i + 1, "'s knob would hit the fitting. Change the hole pitches between the dogs."));
 }
 
 // Legend colours as 0-255 RGB. Repeated pieces get their own colour within

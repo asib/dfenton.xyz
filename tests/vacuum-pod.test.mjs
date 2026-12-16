@@ -107,8 +107,9 @@ const solidAt = (result, point) => {
 // Whether there's a hole at (x, y) below the duct, 7 mm up, and above it, 22
 // mm up, short of the top face's channels.
 const holeAt = (result, x, y) => [!solidAt(result, [x, y, 7]), !solidAt(result, [x, y, 22])];
-// A 120 mm pod split 3 by 3, its zones 35.3 mm apart, with the hole in the middle one.
-const grid3 = { Pod_length: 120, Pod_width: 120, Zones_x: 3, Zones_y: 3, Hole_zone_y: 0 };
+// A 120 mm pod split 3 by 3, its zones 35.3 mm apart, with the hole in the middle one,
+// and the platform's dogs two pitches apart to clear it.
+const grid3 = { Pod_length: 120, Pod_width: 120, Zones_x: 3, Zones_y: 3, Hole_zone_y: 0, Pitches_x: 2 };
 
 test('at the defaults the hole runs through the pod on the front of the front zone, opposite the port', () => {
   compile({ View: 'pod' }, result => {
@@ -173,7 +174,8 @@ test('the build notes give the zones, the cord lengths and what each seal holds'
 });
 
 test('a single zone suits a pod too narrow for two', () => {
-  compile({ Zones_y: 1, Pod_width: 50 }, result => {
+  // The platform's dogs move apart to clear the narrower pod's corner stops.
+  compile({ Zones_y: 1, Pod_width: 50, Pitches_x: 2 }, result => {
     expect(result.ok && !result.warnings && !result.geom_errors).toBe(true);
   });
 });
@@ -202,6 +204,15 @@ test.each([
     expect(result.ok).toBe(false);
     expect(result.error).toContain(message);
   });
+});
+
+test('the platform is checked in every view, as the drawings always show it', async () => {
+  for (const View of ['assembly', 'pod']) {
+    compile({ View, Pod_length: 70 }, result => expect(result.error).toContain("Dog 1's knob would hit the pod or a stop."));
+  }
+  const values = { ...defaults(schema), Pod_length: 70 };
+  const [conflict] = await analyzeConflicts(configured({ Pod_length: 70 }), conflictInputs(schema, values), render, { precision: 0.1 });
+  expect(conflict.fixes).toContainEqual({ input: 'Pitches_x', value: 2, change: 'raise' });
 });
 
 test('a pod too narrow for a channel round each zone names a wider pod, narrower channels and fewer zones as fixes', async () => {
