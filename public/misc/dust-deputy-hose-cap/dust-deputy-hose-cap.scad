@@ -352,7 +352,8 @@ FRONT = [[1, 0, 0], [0, 0, 1], [0, -1, 0]];  // from -Y, the DeWalt loop behind
 TOP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];     // looking down on the sleeve's end
 RIGHT = [[0, 1, 0], [0, 0, 1], [1, 0, 0]];   // from +X, the loop on the right
 // The sections cut this far off the axis, so the plane misses the facets'
-// shared edges, which lie on it at 90 and 270 degrees round.
+// shared edges, which lie on it at 90 and 270 degrees round for the cap's
+// sections, from the right, and at 0 and 180 for the seal's, from the front.
 CUT = 0.05;
 
 // Witnesses as [whole mm, millionths], so they survive echo's six significant digits.
