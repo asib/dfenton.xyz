@@ -20,7 +20,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "svg2pdf.js": "2.9.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "use-sound": "^5.0.0"
   },
   "devDependencies": {
